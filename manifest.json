@@ -1,0 +1,24 @@
+{
+  "name": "Mis Rutas — By Rodri",
+  "short_name": "Mis Rutas",
+  "description": "Gestor de rutas de senderismo",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b0f18",
+  "theme_color": "#0b0f18",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

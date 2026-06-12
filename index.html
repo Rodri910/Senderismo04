@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🏔️ Mis Rutas</title>
+<meta name="description" content="Gestor de rutas de senderismo — By Rodri">
+<meta name="theme-color" content="#0b0f18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mis Rutas">
+<link rel="manifest" href="manifest.json">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0b0f18;--bg2:#111827;--bg3:#1e293b}
+html,body{background:var(--bg);min-height:100vh;font-family:Arial,sans-serif;color:#e2e8f0}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:#1e293b;border-radius:3px}
+input,select,textarea,button{font-family:'DM Sans',sans-serif}
+a{text-decoration:none;color:inherit}
+.card{background:var(--bg2);border:1px solid rgba(255,255,255,0.06);border-radius:13px;padding:14px 16px;cursor:pointer;transition:all .16s}
+.card:hover{background:rgba(255,255,255,0.05);border-color:rgba(255,255,255,0.1)}
+.card.selected{background:rgba(110,231,183,0.06)!important;border-color:rgba(110,231,183,0.3)!important}
+.badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px}
+.btn{cursor:pointer;font-family:'DM Sans',sans-serif;border-radius:8px;font-weight:600;transition:all .15s;border:none;outline:none}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.82);display:flex;align-items:center;justify-content:center;z-index:300;padding:16px;backdrop-filter:blur(3px)}
+.modal{background:var(--bg2);border:1px solid rgba(255,255,255,0.1);border-radius:18px;padding:26px 28px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto}
+.modal::-webkit-scrollbar{width:4px}
+.fl{display:block;font-size:11px;color:#64748b;font-weight:700;margin-bottom:5px;margin-top:14px;letter-spacing:.5px;text-transform:uppercase}
+.fl:first-child{margin-top:0}
+.fi{width:100%;padding:9px 12px;background:var(--bg3)border:1px solid rgba(255,255,255,0.09);border-radius:8px;color:#e2e8f0;font-size:13.5px;outline:none;transition:border-color .15s}
+.fi:focus{border-color:rgba(110,231,183,0.4)}
+textarea.fi{resize:vertical;min-height:66px}
+textarea.fi{resize:none;overflow-y:auto}
+select.fi option{background:var(--bg3)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chart-box{background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:14px 16px}
+.chart-box h4{font-size:10px;color:#ffffff;font-weight:700;letter-spacing:.6px;margin-bottom:10px;text-transform:uppercase}
+.bar-wrap{display:flex;flex-direction:column;gap:7px}
+.bar-row{display:flex;align-items:center;gap:8px}
+.bar-row .lbl{width:70px;flex-shrink:0;text-align:right;font-size:11px;color:#ffffff}
+.bar-track{flex:1;height:15px;background:rgba(255,255,255,0.04);border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;transition:width .5s}
+.bar-val{width:22px;flex-shrink:0;font-size:11px;color:#ffffff;text-align:right}
+input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.4);cursor:pointer}
+#dp{background:var(--bg2);border:1px solid rgba(255,255,255,0.08);border-radius:15px;padding:20px 22px;position:sticky;top:16px}
+.move-btn{font-size:11.5px;padding:4px 11px;border-radius:6px;background:rgba(110,231,183,0.08);border:1px solid rgba(110,231,183,0.2);color:#6ee7b7;cursor:pointer;font-weight:600;transition:all .15s;font-family:'DM Sans',sans-serif}
+.move-btn:hover{background:rgba(110,231,183,0.18)}
+.settings-panel{position:fixed;top:62px;right:20px;z-index:999;background:var(--bg2);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:18px;width:260px;box-shadow:0 8px 32px rgba(0,0,0,0.5);display:none}
+.settings-panel.open{display:block}
+.sp-title{font-size:11px;font-weight:700;color:#475569;letter-spacing:.6px;margin-bottom:10px;text-transform:uppercase}
+.sp-swatches{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.sp-swatch{width:26px;height:26px;border-radius:6px;cursor:pointer;border:2px solid transparent;transition:transform .1s,border-color .1s}
+.sp-swatch:hover{transform:scale(1.15)}
+.sp-swatch.active{border-color:#fff}
+.sp-picker-row{display:flex;align-items:center;gap:10px}
+.sp-picker-row label{font-size:12px;color:#94a3b8}
+.drow{display:flex;align-items:center;gap:8px;margin-bottom:4px;overflow:hidden}
+.drow .dk{font-size:10.5px;color:#334155;width:100px;flex-shrink:0}
+.drow .dv{font-size:13px;font-weight:700;color:#cbd5e1;min-width:0}
+.hint{font-size:11.5px;color:#475569;line-height:1.5;padding:10px 12px;background:rgba(110,231,183,0.05);border:1px solid rgba(110,231,183,0.1);border-radius:8px;margin-bottom:4px}
+
+/* ── MOBILE RESPONSIVE ──────────────────────────────── */
+@media(max-width:700px){
+  .hdr{padding:10px 12px !important;flex-wrap:wrap;gap:8px}
+  .hdr-actions{gap:6px;flex-wrap:wrap}
+  .hdr-actions button,.hdr-actions label{padding:6px 10px !important;font-size:12px !important}
+  .tabs{padding:10px 12px 0 !important;gap:2px}
+  .tab{padding:6px 10px !important;font-size:12px !important}
+  .tab-count{display:none}
+  .toolbar{padding:10px 12px 8px !important;flex-wrap:wrap;gap:6px}
+  .toolbar .search-wrap{min-width:100%;order:-1}
+  .grid{grid-template-columns:1fr !important;padding:0 10px !important;gap:10px !important}
+  .card{padding:12px !important}
+  .card-title{font-size:13px !important}
+  #dp{position:fixed !important;top:0;left:0;right:0;bottom:0;border-radius:0 !important;overflow-y:auto;z-index:500;padding:16px !important}
+  .modal{max-width:100% !important;margin:8px !important;border-radius:12px !important}
+  .overlay{padding:0 !important;align-items:flex-end !important}
+  .modal .g2{grid-template-columns:1fr !important}
+  .modal>div[style*="grid"]{grid-template-columns:1fr !important}
+  .settings-panel{right:8px !important;left:8px !important;width:auto !important}
+  .route-count{padding:6px 12px !important}
+  .sort-btn,.sort-btn-neutral{padding:7px 10px !important;font-size:12px !important}
+}
+@media(max-width:700px){
+  /* stack header title and actions */
+  .hdr-left h1{font-size:17px !important}
+  .hdr-left p{font-size:10px !important}
+}
+</style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body><div id="app"></div>
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const INIT = {"realizadas": [{"nombre": "Alcala de Henares - Cerros", "km": 9.57, "desn": 198, "web": "https://es.wikiloc.com/rutas-senderismo/alcala-de-henares-los-cerros-77955134", "parking": "40°27'47\"N 3°21'35\"W", "wl": {"tipo": "Circular", "dif_tec": "Moderado", "desn_pos": 198, "desn_neg": 198, "alt_max": 750, "alt_min": 559, "punto": "40°27'47\"N 3°21'35\"W"}}, {"nombre": "Alcala de Henares - Ecce Homo", "km": 13.88, "desn": 380, "web": "https://es.wikiloc.com/rutas-senderismo/parque-los-cerros-alcala-de-henares-cima-ecce-homo-senda-del-lagarto-61208387", "parking": "40°27'47\"N 3°21'35\"W", "wl": {"tipo": "Circular", "dif_tec": "Fácil", "desn_pos": 380, "desn_neg": 380, "alt_max": 865, "alt_min": 548, "punto": "40°27'47\"N 3°21'35\"W"}}, {"nombre": "Almiruete - Porrejon - Poyato", "km": 13.8, "desn": 476, "web": "https://es.wikiloc.com/rutas-senderismo/almiruete-subida-al-pico-de-almiruete-pena-del-reloj-cerro-del-porrejon-y-poyato-24309692", "parking": "41°02'49\"N 3°13'36\"W", "wl": {"tipo": "Circular", "dif_tec": "Fácil", "desn_pos": 476, "desn_neg": 476, "alt_max": 1.506, "alt_min": 1.012, "punto": "41°02'49\"N 3°13'36\"W"}}, {"nombre": "Angostura/Presa del Pradillo", "km": 13.93, "desn": 340, "web": "https://es.wikiloc.com/rutas-senderismo/madrid-rascafria-por-el-rio-lozoya-o-de-la-angostura-33332947", "parking": "40°51'09\"N 3°53'08\"W", "wl": {"tipo": "Circular", "dif_tec": "Fácil", "desn_pos": 340, "desn_neg": 340, "alt_max": 1.557, "alt_min": 1.246, "punto": "40°51'09\"N 3°53'08\"W"}}, {"nombre": "Boca del Asno - Colmillo del Diablo", "km": 13, "desn": 405, "web": "https://www.wikiloc.com/hiking-trails/valle-del-eresma-boca-del-asno-colmillo-del-diablo-cojon-de-pacheco-puente-de-la-cantina-bano-de-ve-138005890", "parking": "40°50'41\"N 4°01'33\"W", "wl": {}}, {"nombre": "Buendia - Ermita Desamparados", "km": 16.34, "desn": 456, "web": "https://es.wikiloc.com/rutas-senderismo/presa-de-buendia-a-ermita-de-los-desamparados-con-subida-al-mirador-morisco-vuelta-por-la-otra-marg-41622474", "parking": "40°23'50\"N 2°47'02\"W", "wl": {"tipo": "Circular", "dif_tec": "Fácil", "desn_pos": 456, "desn_neg": 456, "alt_max": 765, "alt_min": 642, "punto": "40°23'50\"N 2°47'02\"W"}}, {"nombre": "Buendia - Ruta de las Caras II", "km": 15, "desn": 150, "web": "https://es.wikiloc.com/rutas-senderismo/buendia-ruta-de-las-caras-y-mirador-de-la-pena-de-la-virgen-18456567", "parking": "40°22'08\"N 2°45'23\"W", "wl": {}}, {"nombre": "Buitrago - Palacio de Osuna", "km": 11, "desn": 139, "web": "https://es.wikiloc.com/rutas-senderismo/buitrago-del-lozoya-ruinas-palacio-de-osuna-mirador-31775759", "parking": "40°59'53\"N 3°38'14\"W", "wl": {}}, {"nombre": "Buitrago de Lozoya (Monte)", "km": 12, "desn": 139, "web": "https://es.wikiloc.com/rutas-senderismo/circular-por-monte-publico-de-buitrago-50491692", "parking": "40°59'17\"N 3°38'16\"W", "wl": {}}, {"nombre": "Calderas Rio Cambrones", "km": 9, "desn": 170, "web": "https://es.wikiloc.com/rutas-senderismo/rio-cambrones-calderas-del-guindo-enmedio-negra-del-barbas-pozas-y-cascadas-desde-la-granja-de-san-55705071", "parking": "40°54'17\"N 4°00'22\"W", "wl": {}}, {"nombre": "Camino Schmid", "km": 12, "desn": 341, "web": "https://es.wikiloc.com/rutas-senderismo/camino-schmidt-pto-fuenfria-36474032", "parking": "40°47'22\"N 4°00'06\"W", "wl": {}}, {"nombre": "Camorritos, Navarrulaque, Ducha Alemanes", "km": 11, "desn": 420, "web": "https://es.wikiloc.com/rutas-senderismo/por-caminos-veredas-y-sendas-del-valle-de-la-fuenfria-desde-camorritos-cercedilla-220451759", "parking": "40°45'21\"N 4°02'52\"W", "wl": {}}, {"nombre": "Canencia - Abedular", "km": 12, "desn": 453, "web": "https://es.wikiloc.com/rutas-senderismo/abedular-canencia-otonal-15573969", "parking": "40°52'18\"N 3°45'48\"W", "wl": {}}, {"nombre": "Canencia - Pico Perdiguera", "km": 11, "desn": 350, "web": "https://es.wikiloc.com/rutas-senderismo/puerto-de-canencia-pico-perdiguera-76638881", "parking": "40°52'10\"N 3°45'53\"W", "wl": {}}, {"nombre": "Canencia - Puentes Medievales", "km": 18, "desn": 210, "web": "https://es.wikiloc.com/rutas-senderismo/puentes-medievales-canencia-rio-lozoya-presa-pinilla-69806043", "parking": "40°54'31\"N 3°44'19\"W", "wl": {}}, {"nombre": "Canencia, Chorro de Mojonavalle", "km": 12, "desn": 591, "web": "https://es.wikiloc.com/rutas-senderismo/pico-el-marraz-o-pedriguera-chorrera-de-mojonavalle-canencia-proximidades-p-n-guadarrama-15820121", "parking": "40°52'10\"N 3°45'53\"W", "wl": {}}, {"nombre": "Carcavas - Alpedrete de la Sierra", "km": 13, "desn": 290, "web": "https://es.wikiloc.com/rutas-senderismo/las-carcavas-penas-negras-89779342", "parking": "40°54'35\"N 3°24'27\"W", "wl": {}}, {"nombre": "Carcavas de Valdepeñas", "km": 20, "desn": 450, "web": "https://www.wikiloc.com/hiking-trails/presa-ponton-de-la-oliva-a-carcavas-16242767", "parking": "40°52'47\"N 3°26'38\"W", "wl": {}}, {"nombre": "Casa de Campo", "km": 14, "desn": 227, "web": "https://www.wikiloc.com/hiking-trails/vuelta-casa-campo-de-madrid-3467497", "parking": "40°25'04\"N 3°44'06\"W", "wl": {}}, {"nombre": "Cascada del Hervidero y Acueducto Retuerta", "km": 10, "desn": 320, "web": "https://es.wikiloc.com/rutas-senderismo/cea-9-acueducto-retuerta-y-cascada-hervidero-50260561", "parking": "40°41'13\"N 3°37'14\"W", "wl": {}}, {"nombre": "Cascada del Hervidero y Cañón Guadalix", "km": 13, "desn": 441, "web": "https://es.wikiloc.com/rutas-senderismo/cascada-del-hervidero-y-azud-de-el-mesto-rio-guadalix-12556548", "parking": "40°41'34\"N 3°36'44\"W", "wl": {}}, {"nombre": "Cascada del Purgatorio", "km": 17, "desn": 400, "web": "https://es.wikiloc.com/rutas-senderismo/180512-cascadas-del-purgatorio-desde-rascafria-24815445", "parking": "40°53'59\"N 3°52'48\"W", "wl": {}}, {"nombre": "Cascada del Tabayon - Tarna (Asturias)", "km": 11, "desn": 375, "web": "https://es.wikiloc.com/rutas-senderismo/cascada-tabayon-del-mongayo-tarna-16052816", "parking": "43°06'36\"N 5°13'39\"W", "wl": {}}, {"nombre": "Cascadas del Algibe", "km": 12, "desn": 423, "web": "https://es.wikiloc.com/rutas-senderismo/roblelacasa-el-espinar-v-g-el-jaralon-pozas-del-aljibe-puente-de-los-trillos-matallana-roblelacasa-162155849", "parking": "41°04'35\"N 3°19'37\"W", "wl": {}}, {"nombre": "Cercedilla - Camorritos - Los Poetas", "km": 8, "desn": 412, "web": "https://es.wikiloc.com/rutas-senderismo/cercedilla-camorritos-camino-encinillas-pradera-navarrulaque-miradores-de-los-poetas-cercedilla-rut-31210688", "parking": "40°44'42\"N 4°03'32\"W", "wl": {}}, {"nombre": "Cercedilla - Petroglifo - Puerto Fuenfría", "km": 18, "desn": 651, "web": "https://es.wikiloc.com/rutas-senderismo/petroglifo-del-corzo-puerto-de-fuenfria-campamentos-de-cercedilla-p-n-de-guadarrama-20848695", "parking": "40°44'13\"N 4°04'04\"W", "wl": {}}, {"nombre": "Cercedilla - Ruta del Agua", "km": 11, "desn": 300, "web": "https://es.wikiloc.com/rutas-senderismo/cercedilla-la-fuenfria-cercedilla-por-la-ruta-del-agua-19987791", "parking": "40°44'13\"N 4°04'04\"W", "wl": {}}, {"nombre": "Charca Verde - Chorros Manzanares", "km": 12, "desn": 504, "web": "https://es.wikiloc.com/rutas-senderismo/chorros-del-manzanares-y-charca-verde-desde-cantocochino-la-pedriza-14089391", "parking": "40°44'58\"N 3°53'47\"W", "wl": {}}, {"nombre": "Chorrera de San Mamés", "km": 10, "desn": 372, "web": "https://es.wikiloc.com/rutas-senderismo/chorrera-de-san-mames-y-descenso-margen-derecho-barranco-del-chorro-san-mames-24535383", "parking": "40°59'30\"N 3°42'33\"W", "wl": {}}, {"nombre": "Chorrera San Mamés - Navarredonda", "km": 12, "desn": 390, "web": "https://es.wikiloc.com/rutas-senderismo/san-mames-navarredonda-cascada-de-san-mames-ruta-de-robledal-60102142", "parking": "40°59'30\"N 3°42'33\"W", "wl": {}}, {"nombre": "Chorrera San Mames - Miradores", "km": 14, "desn": 560, "web": "https://es.wikiloc.com/rutas-senderismo/san-mames-chorrera-de-san-mames-84910289", "parking": "40°59'30\"N 3°42'34\"W", "wl": {}}, {"nombre": "Chorreras de Miraflores - 17 Hermanos", "km": 12, "desn": 379, "web": "https://es.wikiloc.com/rutas-senderismo/chorreras-de-miraflores-de-la-sierra-y-los-diecisiete-hermanos-43854295", "parking": "40°48'52\"N 3°47'02\"W", "wl": {}}, {"nombre": "Circular Pueblos Negros de Guadalajara", "km": 19, "desn": 382, "web": "https://es.wikiloc.com/rutas-senderismo/pueblos-negros-campillejo-el-espinar-roblelacasa-campillo-de-ranas-robleluengo-y-majaelrayo-119529720", "parking": "41°03'47\"N 3°17'25\"W", "wl": {}}, {"nombre": "Cortados de Rivas", "km": 12, "desn": 211, "web": "https://es.wikiloc.com/rutas-senderismo/cerros-de-rivas-122146553", "parking": "40°20'38\"N 3°31'00\"W", "wl": {}}, {"nombre": "Dehesa de Colmenar Viejo", "km": 18, "desn": 279, "web": "https://es.wikiloc.com/rutas-senderismo/dehesa-de-colmenar-126845152", "parking": "40°39'58\"N 3°45'29\"W", "wl": {}}, {"nombre": "Dinosaurio de la Maliciosa", "km": 10, "desn": 562, "web": "https://es.wikiloc.com/rutas-senderismo/subida-al-dinosaurio-de-la-maliciosa-desde-el-aparcamiento-de-la-barranca-199990023", "parking": "40°45'09\"N 3°59'35\"W", "wl": {}}, {"nombre": "Ducha Alemanes - Mirador Poetas", "km": 12, "desn": 419, "web": "https://es.wikiloc.com/rutas-senderismo/las-dehesas-de-cercedilla-ducha-de-los-alemanes-miradores-de-los-poetas-102879770", "parking": "40°46'16\"N 4°04'05\"W", "wl": {}}, {"nombre": "El Escorial - Silla Felipe II", "km": 13, "desn": 509, "web": "https://es.wikiloc.com/rutas-senderismo/el-escorial-silla-felipe-ii-collado-de-entrecabezas-la-machota-baja-y-vuelta-43267332", "parking": "40°34'46\"N 4°07'48\"W", "wl": {}}, {"nombre": "El Pardo - Miradores", "km": 13, "desn": 142, "web": "https://es.wikiloc.com/rutas-senderismo/el-pardo-miradores-55723103", "parking": "40°29'18\"N 3°45'17\"W", "wl": {}}, {"nombre": "Embalse de Picadas - Pelayos", "km": 13, "desn": 100, "web": "https://es.wikiloc.com/rutas-senderismo/madrid-pelayos-de-la-presa-via-verde-del-ferrocarril-hasta-el-embalse-de-picadas-59907321", "parking": "40°21'59\"N 4°18'20\"W", "wl": {}}, {"nombre": "Embalse de Pinilla - Lozoya", "km": 17, "desn": 95, "web": "https://es.wikiloc.com/rutas-senderismo/vuelta-al-embalse-de-pinilla-valle-alto-del-lozoya-64711730", "parking": "40°56'50\"N 3°45'57\"W", "wl": {}}, {"nombre": "Ermita del Madroñal - Auñon", "km": 13, "desn": 400, "web": "https://es.wikiloc.com/rutas-senderismo/aunon-pico-tejero-ermita-de-la-virgen-del-madronal-aunon-198449678", "parking": "40°31'05\"N 2°47'21\"W", "wl": {}}, {"nombre": "Escorial - Arboreto Ceballos", "km": 9, "desn": 309, "web": "https://es.wikiloc.com/rutas-senderismo/el-escorial-al-22474992", "parking": "40°35'39\"N 4°09'16\"W", "wl": {}}, {"nombre": "Frente del Agua (Guerra Civil)", "km": 16, "desn": 362, "web": "https://es.wikiloc.com/rutas-senderismo/paredes-de-buitrago-ruta-frente-del-agua-ampliada-16339230", "parking": "41°00'26\"N 3°33'34\"W", "wl": {}}, {"nombre": "Gargantilla del Lozoya - Embalse Pinilla", "km": 19, "desn": 360, "web": "https://es.wikiloc.com/rutas-senderismo/jueves-30dic2021-gargantilla-del-lozoya-91638295", "parking": "40°57'55\"N 3°43'05\"W", "wl": {}}, {"nombre": "Hayedo de la Pedrosa", "km": 11, "desn": 400, "web": "https://es.wikiloc.com/rutas-senderismo/hayedo-de-la-pedrosa-por-camino-de-penalba-vuelta-por-puerto-de-la-quesera-y-rio-riaza-desde-riofri-117651510", "parking": "41°14'22\"N 3°26'31\"W", "wl": {}}, {"nombre": "Horcajuelo - Sierra Rincon - Circular", "km": 12.5, "desn": 226, "web": "https://es.wikiloc.com/rutas-senderismo/horcajuelo-de-la-sierra-pradena-del-rincon-ermita-de-nazaret-montejo-de-la-sierra-circular-sierra-d-71842871", "parking": "41°03'43\"N 3°32'54\"W", "wl": {}}, {"nombre": "Horcajuelo - Somosierra (Lineal)", "km": 13.81, "desn": 610, "web": "https://es.wikiloc.com/rutas-senderismo/horcajuelo-de-la-sierra-somosierra-2019-12-14-10-02-44526610", "parking": "41°04'02\"N 3°35'07\"W", "wl": {"tipo": "Solo Ida", "dif_tec": "Fácil", "desn_pos": 610, "desn_neg": 308, "alt_max": 1.628, "alt_min": 1.134, "punto": "41°04'02\"N 3°35'07\"W"}}, {"nombre": "Hoyo de Pinares - Ruta del Agua", "km": 16, "desn": 565, "web": "https://es.wikiloc.com/rutas-senderismo/circular-por-hoyo-de-pinares-ruta-agua-ruta-mina-ruta-molinos-17425827", "parking": "40°30'05\"N 4°26'08\"W", "wl": {}}, {"nombre": "La Barranca/Senda Ortiz", "km": 10.13, "desn": 378, "web": "https://es.wikiloc.com/rutas-senderismo/por-el-valle-de-la-barranca-mirador-de-la-barranca-o-de-las-canchas-y-la-senda-ortiz-navacerrada-se-26728794", "parking": "40°45'06\"N 3°59'35\"W", "wl": {"tipo": "Circular", "dif_tec": "Fácil", "desn_pos": 378, "desn_neg": 378, "alt_max": 1.755, "alt_min": 1.381, "punto": "40°45'06\"N 3°59'35\"W"}}, {"nombre": "La Jarosa - Bosque Plateado", "km": 14, "desn": 379, "web": "https://es.wikiloc.com/rutas-senderismo/guadarrama-la-jarosa-rutas-del-bosque-plateado-y-del-agua-69177379", "parking": "40°40'12\"N 4°07'37\"W", "wl": {}}, {"nombre": "La Jarosa - Capillas Viacrucis", "km": 12, "desn": 384, "web": "https://es.wikiloc.com/rutas-senderismo/embalse-de-la-jarosa-capillas-capilla-mayor-y-valle-de-los-caidos-30269054", "parking": "40°40'12\"N 4°07'37\"W", "wl": {}}, {"nombre": "La Maliciosa por Bola del Mundo", "km": 13, "desn": 720, "web": "https://es.wikiloc.com/rutas-senderismo/bola-del-mundo-y-maliciosa-desde-puerto-de-navacerrada-con-ivan-9-anos-20354562", "parking": "40°47'22\"N 4°00'06\"W", "wl": {}}, {"nombre": "La Marañosa - Rivas (10k)", "km": 10, "desn": 110, "web": "https://es.wikiloc.com/rutas-senderismo/rivas-vaciamadrid-la-maranosa-presa-del-rey-32250148", "parking": "40°19'27\"N 3°33'18\"W", "wl": {}}, {"nombre": "La Marañosa - Rivas (16k)", "km": 16, "desn": 217, "web": "https://es.wikiloc.com/rutas-senderismo/casa-de-eulogio-114108991", "parking": "40°19'27\"N 3°33'18\"W", "wl": {}}, {"nombre": "Lozoyuela - Setas y Chorros", "km": 17, "desn": 206, "web": "", "parking": "40°55'34\"N 3°37'19\"W", "wl": {}}, {"nombre": "Machota Alta y Baja", "km": 12, "desn": 637, "web": "https://www.wikiloc.com/hiking-trails/el-escorial-las-machotas-153254396", "parking": "Parking Herreria", "wl": {}}, {"nombre": "Minas del Consuelo - Titulcia", "km": 16, "desn": 360, "web": "https://www.wikiloc.com/hiking-trails/minas-del-consuelo-desde-titulcia-87972423", "parking": "40°08'19\"N 3°34'05\"W", "wl": {}}, {"nombre": "Miraflores - 17 Hermanos", "km": 13, "desn": 380, "web": "https://www.wikiloc.com/hiking-trails/chorreras-de-miraflores-de-la-sierra-vuelta-por-los-diecisiete-hermanos-desde-a-r-fuente-del-cura-m-67917514", "parking": "40°48'50\"N 3°46'59\"W", "wl": {}}, {"nombre": "Monte Abantos", "km": 13, "desn": 722, "web": "https://es.wikiloc.com/rutas-senderismo/san-lorenzo-de-el-escorial-monte-abantos-ruta-por-sus-miradores-y-fuentes-127519799", "parking": "40°35'44\"N 4°09'14\"W", "wl": {}}, {"nombre": "Monte do Pindo (Galicia)", "km": 16, "desn": 719, "web": "https://es.wikiloc.com/rutas-senderismo/monte-pindo-111468388", "parking": "42°54'44\"N 9°07'28\"W", "wl": {}}, {"nombre": "Navafria - Chorro - 7 Refugios", "km": 15, "desn": 650, "web": "https://es.wikiloc.com/rutas-senderismo/el-chorro-por-los-siete-refugios-libres-del-pinar-de-navafria-segovia-98666221", "parking": "41°01'39\"N 3°49'48\"W", "wl": {}}, {"nombre": "Navalafuente - Cascada del Cancho", "km": 11, "desn": 261, "web": "https://es.wikiloc.com/rutas-senderismo/navalafuente-tuneles-ferrocarril-destacamento-penal-bustarviejo-cascadas-del-cancho-101608241", "parking": "40°49'20\"N 3°40'38\"W", "wl": {}}, {"nombre": "Navalagamella - Ruta los Molinos", "km": 16, "desn": 304, "web": "https://es.wikiloc.com/rutas-senderismo/navalagamella-ruta-de-los-molinos-del-rio-perales-embalse-de-cerro-alarcon-puente-del-pasadero-nava-204968042", "parking": "40°28'07\"N 4°07'09\"W", "wl": {}}, {"nombre": "Navalhorno - Silla del Rey - La Chorranca", "km": 15, "desn": 600, "web": "https://es.wikiloc.com/rutas-senderismo/cascada-del-huevo-silla-del-rey-cascada-de-la-chorranca-cueva-del-monje-y-cerro-del-puerco-desde-la-48006419", "parking": "40°52'52\"N 4°00'53\"W", "wl": {}}, {"nombre": "Navaredonda - Cerro la Cruz", "km": 12, "desn": 400, "web": "https://es.wikiloc.com/rutas-senderismo/cerro-de-la-cruz-1-514-m-navarredonda-33940145", "parking": "40°59'26\"N 3°43'38\"W", "wl": {}}, {"nombre": "Ocejon - Valverde de los Arroyos", "km": 13, "desn": 839, "web": "https://es.wikiloc.com/rutas-senderismo/pico-ocejon-2-049-m-desde-valverde-de-los-arroyos-sierra-de-ayllon-5639334", "parking": "41°07'52\"N 3°13'55\"W", "wl": {}}, {"nombre": "Pasarela-Penedos de Traba (Galicia)", "km": 13, "desn": 357, "web": "https://es.wikiloc.com/rutas-senderismo/pasarela-penedos-de-traba-pasarela-6389306", "parking": "43°08'49\"N 9°02'49\"W", "wl": {}}, {"nombre": "Peguerinos - Valle de Cuelgamuros", "km": 13, "desn": 394, "web": "https://es.wikiloc.com/rutas-senderismo/peguerinos-mirador-del-valle-de-cuelgamuros-44078209", "parking": "40°37'48\"N 4°13'14\"W", "wl": {}}, {"nombre": "Peñalara - Peña Citores - Laguna Grande", "km": 13, "desn": 611, "web": "https://es.wikiloc.com/rutas-senderismo/penalara-por-camino-de-pena-citores-vuelta-por-refugio-zabala-y-laguna-grande-desde-el-puerto-de-co-107099524", "parking": "40°49'23\"N 3°57'36\"W", "wl": {}}, {"nombre": "Pico del Aguila-Valdenoches (Nocturna)", "km": 14, "desn": 238, "web": "https://www.wikiloc.com/hiking-trails/valdenoches-pico-del-aguila-valdenoches-122330435", "parking": "40°41'05\"N 3°05'22\"W", "wl": {}}, {"nombre": "Ponton de la Oliva", "km": 17, "desn": 139, "web": "https://www.wikiloc.com/hiking-trails/ponton-de-la-oliva-presa-de-la-parra-ponton-de-la-oliva-54719859", "parking": "40°52'48\"N 3°26'37\"W", "wl": {}}, {"nombre": "Ponton Oliva-Cancho Cabeza", "km": 18, "desn": 700, "web": "https://es.wikiloc.com/rutas-senderismo/ponton-de-la-oliva-cancho-de-la-cabeza-presa-de-la-parra-y-navarejos-ponton-de-la-oliva-9086144", "parking": "40°52'47\"N 3°26'38\"W", "wl": {}}, {"nombre": "Pradena de Atienza - Alto Rey", "km": 17, "desn": 750, "web": "https://es.wikiloc.com/rutas-senderismo/pradena-de-atienza-alto-rey-cueva-del-oso-114493935", "parking": "41°10'18\"N 3°00'33\"W", "wl": {}}, {"nombre": "Pueblos Negros - Guadalajara", "km": 18, "desn": 377, "web": "https://es.wikiloc.com/rutas-senderismo/circular-por-los-pueblos-negros-sierra-norte-de-guadalajara-87946223", "parking": "41°03'46\"N 3°17'27\"W", "wl": {}}, {"nombre": "Puerto Navacerrada/Bola del Mundo", "km": 8, "desn": 400, "web": "https://es.wikiloc.com/rutas-senderismo/puerto-navacerrada-bola-del-mundo-clasica-77439062", "parking": "40°47'22\"N 4°00'06\"W", "wl": {}}, {"nombre": "Puerto la Puebla - Peña del Aguila", "km": 12, "desn": 450, "web": "https://es.wikiloc.com/rutas-senderismo/pena-de-la-cabra-pena-del-aguila-alto-de-las-rozas-sierra-del-rincon-desde-puerto-de-la-puebla-55210318", "parking": "41°02'25\"N 3°28'48\"W", "wl": {}}, {"nombre": "Rio Moros", "km": 22, "desn": 450, "web": "https://es.wikiloc.com/rutas-senderismo/refugios-del-rio-moros-91229201", "parking": "40°44'54\"N 4°09'01\"W", "wl": {}}, {"nombre": "Robledondo - Peguerinos (Lineal)", "km": 16.66, "desn": 526, "web": "https://es.wikiloc.com/rutas-senderismo/robledondo-abantos-cuelgamuros-114670748", "parking": "40°34'21\"N 4°12'13\"W", "wl": {"tipo": "Solo Ida", "dif_tec": "Moderado", "desn_pos": 526, "desn_neg": 468, "alt_max": 1.754, "alt_min": 1.407, "punto": "40°34'21\"N 4°12'13\"W"}}, {"nombre": "Roblegordo - Dehesa Boyal", "km": 15, "desn": 400, "web": "https://www.wikiloc.com/hiking-trails/dehesa-boyal-y-acebal-de-robregordo-pena-zorrillo-cuerda-de-los-llanos-somosierra-acequia-del-rio-m-36478171", "parking": "41°06'20\"N 3°35'38\"W", "wl": {}}, {"nombre": "Roblelacasa-Cabeza de Ranas", "km": 15, "desn": 450, "web": "https://es.wikiloc.com/rutas-senderismo/roblelacasa-cabeza-de-ranas-123481807", "parking": "41°04'35\"N 3°19'37\"W", "wl": {}}, {"nombre": "Rozas de Puerto Real (Castañar)", "km": 9, "desn": 203, "web": "https://es.wikiloc.com/rutas-senderismo/castanar-de-rozas-de-puerto-real-y-embalse-de-los-morales-70406937", "parking": "40°18'36\"N 4°29'35\"W", "wl": {}}, {"nombre": "Sacedon - Ermita del Socorro", "km": 15, "desn": 535, "web": "https://es.wikiloc.com/rutas-senderismo/sacedon-ermita-del-socorro-sagrado-corazon-boca-del-infierno-194323562", "parking": "40°28'53\"N 2°43'57\"W", "wl": {}}, {"nombre": "Siete Picos - Collado Ventoso", "km": 12, "desn": 480, "web": "https://es.wikiloc.com/rutas-senderismo/puerto-de-navacerrada-siete-picos-147034021", "parking": "40°47'22\"N 4°00'06\"W", "wl": {}}, {"nombre": "Siete Picos-Fuenfria", "km": 13, "desn": 519, "web": "https://es.wikiloc.com/rutas-senderismo/puerto-de-navacerrada-siete-picos-la-fuenfria-55657910", "parking": "40°47'22\"N 4°00'06\"W", "wl": {}}, {"nombre": "Somosierra - Dehesa Bonita", "km": 11, "desn": 330, "web": "https://es.wikiloc.com/rutas-senderismo/dehesa-bonita-de-somosierra-por-sus-arboles-singulares-vuelta-por-chorrera-de-los-litueros-desde-el-133037915", "parking": "41°08'06\"N 3°34'53\"W", "wl": {}}, {"nombre": "Tejera Negra", "km": 21, "desn": 460, "web": "", "parking": "41°13'41\"N 3°16'29\"W", "wl": {}}, {"nombre": "Valdelatas", "km": 12, "desn": 117, "web": "https://es.wikiloc.com/rutas-senderismo/valdelatas-86623870", "parking": "40°32'00\"N 3°41'34\"W", "wl": {}}, {"nombre": "Valdemanco - Mondalindo", "km": 15, "desn": 744, "web": "https://es.wikiloc.com/rutas-senderismo/valdemanco-137420386", "parking": "40°52'21\"N 3°39'47\"W", "wl": {}}, {"nombre": "Valdesotos - Pico Cabezas", "km": 12, "desn": 600, "web": "https://es.wikiloc.com/rutas-senderismo/pico-cabezas-y-chorro-de-valdesotos-desde-el-aparcamiento-de-valdesotos-187275164", "parking": "40°57'24\"N 3°19'38\"W", "wl": {}}, {"nombre": "Valdesotos - Monasterio Bonaval", "km": 15, "desn": 326, "web": "https://es.wikiloc.com/rutas-senderismo/valdesotos-integral-hoces-del-jarama-monasterio-de-bonaval-chorro-de-valdesotos-110556990", "parking": "40°57'24\"N 3°19'38\"W", "wl": {}}, {"nombre": "Valle Angostura - Tejo de Borondillo", "km": 14, "desn": 535, "web": "https://es.wikiloc.com/rutas-senderismo/area-recreativa-la-isla-presa-y-embalse-del-pradillo-tejo-del-barondillo-valle-de-la-angostura-141388326", "parking": "40°51'15\"N 3°53'07\"W", "wl": {}}, {"nombre": "Valle de los Caídos (Viacrucis)", "km": 13, "desn": 440, "web": "https://es.wikiloc.com/rutas-senderismo/via-crucis-del-valle-de-los-caidos-30954013", "parking": "40°39'02\"N 4°06'05\"W", "wl": {}}, {"nombre": "Valsaín - Río Eresma - Pesquerías Reales", "km": 15, "desn": 270, "web": "https://es.wikiloc.com/rutas-senderismo/ruta-de-las-pesquerias-reales-valle-del-eresma-p-n-guadarrama-13911978", "parking": "40°52'26\"N 4°01'24\"W", "wl": {}}, {"nombre": "Zas-Ruta del Agua (Galicia)", "km": 10, "desn": 340, "web": "https://es.wikiloc.com/rutas-senderismo/cascadas-de-la-ruta-del-agua-de-zas-71709514", "parking": "43°08'36\"N 8°51'51\"W", "wl": {}}, {"nombre": "Canencia - Pico Perdiguera - Mojonavalle", "km": 12, "desn": 415, "web": "https://www.wikiloc.com/hiking-trails/puerto-de-canencia-pico-perdiguera-chorrera-de-mojonavalle-112608972", "parking": "40°52'15\"N 3°45'52\"W", "wl": {}}, {"nombre": "Buitrago - Palacio de Osuna - Amurallado", "km": 13, "desn": 166, "web": "https://es.wikiloc.com/rutas-senderismo/buitrago-del-lozoya-mirador-natural-palacio-de-osuna-embalse-puentes-viejas-penas-zorreras-paseo-re-56591790", "parking": "40°59'49\"N 3°38'14\"W", "wl": {}}, {"nombre": "Puentes Medievales del Rio Manzanares", "km": 13, "desn": 230, "web": "https://es.wikiloc.com/rutas-senderismo/puentes-medievales-molinos-y-batanes-por-la-garganta-del-rio-manzanares-desde-descansadero-de-naval-132222711", "parking": "40°41'10\"N 3°49'20\"W", "wl": {}}, {"nombre": "Cascada del Cancho Litero", "km": 14, "desn": 430, "web": "https://www.wikiloc.com/hiking-trails/cascada-cancho-litero-por-colada-de-la-solana-vuelta-por-cordel-de-gallegos-desde-apeadero-f-c-gasc-151416011", "parking": "41°01'43\"N 3°40'34\"W", "wl": {}}, {"nombre": "Majalrayo - Cascada de la Matilla", "km": 13, "desn": 250, "web": "https://www.wikiloc.com/hiking-trails/cascada-de-la-matilla-desde-majaelrayo-circular-por-robleluengo-el-molino-de-majaelrayo-y-el-barran-162068991", "parking": "41°06'35\"N 3°18'14\"W", "wl": {}}, {"nombre": "Miradores de Chiloeches", "km": 15, "desn": 433, "web": "https://www.wikiloc.com/hiking-trails/los-miradores-de-chiloeches-108577633", "parking": "40°34'14\"N 3°10'04\"W", "wl": {}}, {"nombre": "Rascafria - Carro del Diablo", "km": 16, "desn": 494, "web": "https://es.wikiloc.com/rutas-senderismo/rascafria-bosque-finlandes-puente-del-perdon-chorrera-del-arroyo-de-santa-maria-carro-del-diablo-ra-260091164", "parking": "40°54'04\"N 3°52'33\"W", "wl": {}}, {"nombre": "La Pedriza", "km": 12, "desn": 227, "web": "https://es.wikiloc.com/rutas-senderismo/la-pedriza-gmsma-26-250118601", "parking": "Aparcamiento del Tranco", "wl": {}}, {"nombre": "Lozoya - Cerro de la Cruz", "km": 15, "desn": 446, "web": "https://es.wikiloc.com/rutas-senderismo/lozoya-cerro-de-la-cruz-por-bellas-sendas-93426128", "parking": "40°57'15\"N 3°46'31\"W", "wl": {}}, {"nombre": "Chorrera Cancho Litero (3)", "km": 10, "desn": 345, "web": "https://es.wikiloc.com/rutas-senderismo/chorrera-cancho-litero-villavieja-del-lozoya-17838688", "parking": "41°00'53\"N 3°41'28\"W", "wl": {"tipo": "Circular", "dif_tec": "Fácil", "desn_pos": 345, "desn_neg": 343, "alt_max": 700, "alt_min": 920, "punto": "41°00'53\"N 3°41'28\"W"}}, {"nombre": "Chorrera de San Mamés - Robledal (3)", "km": 16, "desn": 350, "web": "https://es.wikiloc.com/rutas-senderismo/san-mames-a-la-cascada-de-san-mames-por-las-ruta-del-robledal-ruta-de-los-miradores-y-navarredonda-72890018", "parking": "40°59'30\" N  3°42'33\" W", "wl": {"tipo": "Lineal", "dif_tec": "Difícil", "desn_pos": 350, "desn_neg": 529, "alt_max": 750, "alt_min": 990, "punto": "40°59'30\" N  3°42'33\" W"}}, {"nombre": "Cotos-Poza de Socrates(3)", "km": 12, "desn": 375, "web": "https://es.wikiloc.com/rutas-senderismo/cotos-poza-socrates-tejo-milenario-y-cascadas-poza-joselu-arroyo-laguna-camino-vueltas-puerto-cotos-80611684", "parking": "40°49'23\"N  3°57'37\"W", "wl": {"tipo": "Circular", "dif_tec": "Moderado", "desn_pos": 375, "desn_neg": 400, "alt_max": 800, "alt_min": 1010, "punto": "40°49'23\"N  3°57'37\"W"}}, {"nombre": "Ages - Burgos", "km": 23.95, "desn": 126, "web": "https://es.wikiloc.com/rutas-senderismo/ages-burgos-etapa-11-11436403", "parking": "", "wl": {"tipo": "Solo ida", "dif_tec": "Moderado", "desn_pos": 126, "desn_neg": 230, "alt_max": 1.076, "alt_min": 853, "punto": ""}}, {"nombre": "Belorado - Ages", "km": 29.46, "desn": 450, "web": "https://es.wikiloc.com/rutas-senderismo/belorado-a-ages-170916640", "parking": "", "wl": {"tipo": "", "dif_tec": "Moderado", "desn_pos": 450, "desn_neg": 252, "alt_max": 1.167, "alt_min": 721, "punto": ""}}, {"nombre": "Estella - Los Arcos", "km": 21.79, "desn": 393, "web": "https://es.wikiloc.com/rutas-senderismo/6-etapa-santiagoestella-los-arcosfuente-azqueta-iglesia-de-san-andres-fuente-en-el-camino-iglesia-d-171093001", "parking": "", "wl": {"tipo": "Solo ida", "dif_tec": "Moderado", "desn_pos": 393, "desn_neg": 385, "alt_max": 681, "alt_min": 441, "punto": ""}}, {"nombre": "Grado - Bodenaya", "km": 31.29, "desn": 1.134, "web": "https://es.wikiloc.com/rutas-senderismo/grado-bodenaya-2a-etapa-camino-primitivo-26317445", "parking": "", "wl": {"tipo": "Solo ida", "dif_tec": "Moderado", "desn_pos": 1.134, "desn_neg": 579, "alt_max": 655, "alt_min": 44, "punto": ""}}, {"nombre": "Logroño - Najera", "km": 30.39, "desn": 383, "web": "https://es.wikiloc.com/rutas-senderismo/camino-de-santiago-etapa-logrono-najera-132659116", "parking": "", "wl": {"tipo": "Solo ida", "dif_tec": "Fácil", "desn_pos": 383, "desn_neg": 265, "alt_max": 667, "alt_min": 387, "punto": ""}}, {"nombre": "Los Arcos - Logroño", "km": 30.59, "desn": 416, "web": "https://es.wikiloc.com/rutas-senderismo/camino-de-santiago-etapa-los-arcos-logrono-132558246", "parking": "", "wl": {"tipo": "Solo ida", "dif_tec": "Fácil", "desn_pos": 416, "desn_neg": 490, "alt_max": 579, "alt_min": 366, "punto": ""}}, {"nombre": "Najera - Santo Domingo de la Calzada", "km": 21.2, "desn": 341, "web": "https://es.wikiloc.com/rutas-senderismo/najera-santo-domingo-de-la-calzada-132869497", "parking": "", "wl": {"tipo": "Solo ida", "dif_tec": "Moderado", "desn_pos": 341, "desn_neg": 188, "alt_max": 744, "alt_min": 488, "punto": ""}}, {"nombre": "Oviedo - Grado", "km": 28.16, "desn": 487, "web": "https://es.wikiloc.com/rutas-senderismo/oviedo-grado-1a-etapa-camino-primitivo-26294739", "parking": "", "wl": {"tipo": "Solo ida", "dif_tec": "Moderado", "desn_pos": 487, "desn_neg": 672, "alt_max": 247, "alt_min": 41, "punto": ""}}, {"nombre": "Pamplona - Puente de la Reina", "km": 25.68, "desn": 478, "web": "https://es.wikiloc.com/rutas-senderismo/camino-frances-etapa-4-pamplona-puente-de-la-reina-35568190", "parking": "", "wl": {"tipo": "Solo ida", "dif_tec": "Moderado", "desn_pos": 478, "desn_neg": 524, "alt_max": 765, "alt_min": 370, "punto": ""}}, {"nombre": "Puente la Reina - Estella", "km": 24.92, "desn": 397, "web": "https://es.wikiloc.com/rutas-senderismo/camino-frances-etapa-5-puente-la-reina-estella-9574910", "parking": "", "wl": {"tipo": "Solo ida", "dif_tec": "Fácil", "desn_pos": 397, "desn_neg": 322, "alt_max": 493, "alt_min": 333, "punto": ""}}, {"nombre": "Roncesvalles - Zubiri", "km": 24.32, "desn": 358, "web": "https://es.wikiloc.com/rutas-senderismo/camino-frances-etapa-2-roncesvalles-zubiri-56483296", "parking": "", "wl": {"tipo": "Solo ida", "dif_tec": "Moderado", "desn_pos": 358, "desn_neg": 726, "alt_max": 958, "alt_min": 589, "punto": ""}}, {"nombre": "Santo Domingo Calzada - Belorado", "km": 22.22, "desn": 312, "web": "https://es.wikiloc.com/rutas-senderismo/camino-de-santiago-etapa-9-santo-domingo-calzada-belorado-los-martes-al-sol-1-oct-15-10961580", "parking": "", "wl": {"tipo": "Solo ida", "dif_tec": "Fácil", "desn_pos": 312, "desn_neg": 160, "alt_max": 825, "alt_min": 630, "punto": ""}}, {"nombre": "Zubiri - Pamplona", "km": 22.82, "desn": 292, "web": "https://es.wikiloc.com/rutas-senderismo/camino-frances-etapa-3-zubiri-pamplona-56532257", "parking": "", "wl": {"tipo": "Solo ida", "dif_tec": "Moderado", "desn_pos": 292, "desn_neg": 359, "alt_max": 567, "alt_min": 428, "punto": ""}}, {"nombre": "Saint Jean Pied de Port - Roncesvalles", "km": 26.24, "desn": 1.364, "web": "https://es.wikiloc.com/rutas-senderismo/camino-de-santiago-etapa-1-saint-jean-pied-de-port-roncesvalles-83936429", "parking": "", "wl": {"tipo": "Solo ida", "dif_tec": "Difícil", "desn_pos": 1.364, "desn_neg": 574, "alt_max": 1.436, "alt_min": 158, "punto": ""}}], "pendientes": [{"nombre": "Chorrera Cancho Litero (2)", "km": 10, "desn": 343, "web": "https://es.wikiloc.com/rutas-senderismo/chorrera-cancho-litero-villavieja-del-lozoya-17838688", "parking": "41°00'53\"N 3°41'28\"W", "wl": {}}, {"nombre": "Chorrera de San Mamés - Robledal", "km": 16, "desn": 529, "web": "https://es.wikiloc.com/rutas-senderismo/san-mames-a-la-cascada-de-san-mames-por-las-ruta-del-robledal-ruta-de-los-miradores-y-navarredonda-72890018", "parking": "40°59'30\"N 3°42'33\"W", "wl": {}}, {"nombre": "Cotos-Poza de Socrates", "km": 12, "desn": 400, "web": "https://es.wikiloc.com/rutas-senderismo/cotos-poza-socrates-tejo-milenario-y-cascadas-poza-joselu-arroyo-laguna-camino-vueltas-puerto-cotos-80611684", "parking": "40°49'23\"N 3°57'37\"W", "wl": {}}, {"nombre": "El Paular-Mirador los Robledos", "km": 15, "desn": 177, "web": "https://es.wikiloc.com/rutas-senderismo/mirador-los-robledos-desde-el-monasterio-del-paular-19275629", "parking": "40°53'19\"N 3°53'10\"W", "wl": {}}, {"nombre": "La Barranca/La Maliciosa", "km": 14, "desn": 1000, "web": "https://es.wikiloc.com/rutas-senderismo/la-maliciosa-y-bola-del-mundo-desde-la-barranca-5673345", "parking": "40°45'06\"N 3°59'35\"W", "wl": {}}, {"nombre": "La Hiruela - Hayedo Montejo", "km": 15, "desn": 326, "web": "https://es.wikiloc.com/rutas-senderismo/la-hiruela-el-cardoso-de-la-sierra-y-hayedo-de-montejo-vuelta-por-sendas-senalizadas-a-la-vera-del-73322272", "parking": "41°04'30\"N 3°27'26\"W", "wl": {}}, {"nombre": "La Hiruela - Río Jarama y El Cardoso", "km": 13, "desn": 278, "web": "https://es.wikiloc.com/rutas-senderismo/cea-24-la-hiruela-rio-jarama-y-el-cardoso-59712110", "parking": "41°04'30\"N 3°27'26\"W", "wl": {}}, {"nombre": "Puebla de la Sierra - Valle Sueños", "km": 5, "desn": 178, "web": "https://es.wikiloc.com/rutas-senderismo/20210421-puebla-de-la-sierra-valle-de-los-suenos-silla-gigante-de-meira-71236299", "parking": "41°00'42\"N 3°26'40\"W", "wl": {}}, {"nombre": "Rio Dulce (Barranca)", "km": 10, "desn": 227, "web": "https://es.wikiloc.com/rutas-senderismo/barranco-de-rio-dulce-por-las-hoces-de-la-pelegrina-y-la-cascada-del-gollorio-17205543", "parking": "41°00'52\"N 2°38'14\"W", "wl": {}}, {"nombre": "Tejera Negra (8 Km.)", "km": 10, "desn": 476, "web": "https://es.wikiloc.com/rutas-senderismo/hayedo-tejera-negra-senda-de-las-carretas-en-primavera-p-nt-sierra-norte-guadalajara-sierra-de-ayll-13419534", "parking": "41°14'10\"N 3°20'58\"W", "wl": {}}, {"nombre": "Mondalindo - Garganta de los Montes", "km": 18, "desn": 770, "web": "https://es.wikiloc.com/rutas-senderismo/mondalindo-desde-garganta-de-los-montes-56767798", "parking": "40°55'18\"N 3°41'15\"W", "wl": {}}, {"nombre": "Cueva Valiente", "km": 11, "desn": 662, "web": "https://es.wikiloc.com/rutas-senderismo/pico-cueva-valiente-por-arroyo-de-la-gargantilla-y-cueva-valiente-vuelta-por-cabeza-del-buey-desde-115569602", "parking": "40°42'38\"N 4°10'41\"W", "wl": {}}, {"nombre": "Ermita de San Blas", "km": 12, "desn": 287, "web": "https://es.wikiloc.com/rutas-senderismo/ruta-al-hoyo-de-san-blas-desde-la-ermita-de-san-blas-214418497", "parking": "40°47'22\"N 3°47'37\"W", "wl": {}}, {"nombre": "Rio Gudillos", "km": 14, "desn": 350, "web": "https://www.wikiloc.com/hiking-trails/puerto-guadarrama-lagunillas-rio-gudillos-casas-de-las-campanillas-monumento-arcipreste-de-hita-bun-97848204", "parking": "40°42'35\"N 4°08'24\"W", "wl": {}}], "otras": [{"nombre": "Boadilla del Monte", "km": 10.63, "desn": 93, "web": "https://es.wikiloc.com/rutas-senderismo/circular-boadilla-del-monte-63294052", "parking": "40°24'17\"N 3°52'26\"W", "wl": {"tipo": "Circular", "dif_tec": "Fácil", "desn_pos": 93, "desn_neg": 93, "alt_max": 780, "alt_min": 697, "punto": "40°24'17\"N 3°52'26\"W"}}, {"nombre": "Valle del Lozoya", "km": 17.15, "desn": 74, "web": "https://es.wikiloc.com/rutas-senderismo/puente-del-perdon-hasta-pinilla-del-valle-valle-del-lozoya-29607920", "parking": "", "wl": {"tipo": "Circular", "dif_tec": "Fácil", "desn_pos": 74, "desn_neg": 74, "alt_max": 1.181, "alt_min": 1.077, "punto": ""}}, {"nombre": "La Barranca-Mirador las Canchas-Peña Pintada", "km": 11.79, "desn": 486, "web": "https://www.wikiloc.com/hiking-trails/fss-317-la-barranca-fuente-de-la-campanilla-mirador-bercial-mirador-las-canchas-pena-pintada-senda-27761441", "parking": "40°45'09.3\"N 3°59'34.9\"W", "wl": {"tipo": "Circular", "dif_tec": "Fácil", "desn_pos": 486, "desn_neg": 486, "alt_max": 1.859, "alt_min": 1.376, "punto": "40°45'09.3\"N 3°59'34.9\"W"}}]};
+const SK='rutas_v5';
+function loadST(){
+  try{
+    const s=JSON.parse(localStorage.getItem(SK)||'null');
+    if(s&&s.routes){
+      // Merge INIT data into loaded routes to fill missing wl/parking fields
+      ['realizadas','pendientes','otras'].forEach(tab=>{
+        (s.routes[tab]||[]).forEach(r=>{
+          const init=(INIT[tab]||[]).find(x=>x.nombre===r.nombre);
+          if(init){
+            if(!r.parking&&init.parking)r.parking=init.parking;
+            if(!r.wl)r.wl={};
+            if(!r.wl.punto&&init.wl&&init.wl.punto)r.wl.punto=init.wl.punto;
+            if(!r.wl.punto&&init.parking)r.wl.punto=init.parking;
+          }
+        });
+      });
+      return s;
+    }
+  }catch{}
+  return{routes:{
+    pendientes:INIT.pendientes.map(r=>({...r,wl:r.wl||{}})),
+    realizadas:INIT.realizadas.map(r=>({...r,wl:r.wl||{}})),
+    otras:INIT.otras.map(r=>({...r,wl:r.wl||{}}))
+  },ud:{"Alcala de Henares - Cerros": {"rating": 0, "fecha": "", "nota": ""}, "Alcala de Henares - Ecce Homo": {"rating": 0, "fecha": "", "nota": ""}, "Almiruete - Porrejon - Poyato": {"rating": 0, "fecha": "", "nota": ""}, "Chorrera Cancho Litero (3)": {"rating": 5, "fecha": "1/12/26", "nota": "Ruta Excelente"}, "Chorrera de San Mamés - Robledal (3)": {"rating": 5, "fecha": "", "nota": "NoMe Gustó"}, "Cotos-Poza de Socrates(3)": {"rating": 3, "fecha": "", "nota": ""}, "Valle del Lozoya": {"rating": 0, "fecha": "", "nota": ""}, "Boadilla del Monte": {"rating": 0, "fecha": "", "nota": ""}, "Saint Jean Pied de Port - Roncesvalles": {"rating": 0, "fecha": "", "nota": "La Mejor"}, "Estella - Los Arcos": {"rating": 0, "fecha": "", "nota": ""}, "Buendia - Ermita Desamparados": {"rating": 0, "fecha": "", "nota": ""}, "Horcajuelo - Somosierra (Lineal)": {"rating": 0, "fecha": "", "nota": ""}, "Robledondo - Peguerinos (Lineal)": {"rating": 0, "fecha": "", "nota": ""}, "Angostura/Presa del Pradillo": {"rating": 0, "fecha": "", "nota": ""}, "Grado - Bodenaya": {"rating": 0, "fecha": "", "nota": ""}, "Los Arcos - Logroño": {"rating": 0, "fecha": "", "nota": ""}, "Oviedo - Grado": {"rating": 0, "fecha": "", "nota": ""}, "Pamplona - Puente de la Reina": {"rating": 0, "fecha": "", "nota": ""}, "Puente la Reina - Estella": {"rating": 0, "fecha": "", "nota": ""}, "Roncesvalles - Zubiri": {"rating": 0, "fecha": "", "nota": ""}, "Santo Domingo Calzada - Belorado": {"rating": 0, "fecha": "", "nota": ""}, "Zubiri - Pamplona": {"rating": 0, "fecha": "", "nota": ""}, "Logroño - Najera": {"rating": 0, "fecha": "", "nota": ""}, "Najera - Santo Domingo de la Calzada": {"rating": 0, "fecha": "", "nota": ""}, "Belorado - Ages": {"rating": 0, "fecha": "", "nota": ""}, "Ages - Burgos": {"rating": 0, "fecha": "", "nota": ""}, "La Barranca/Senda Ortiz": {"rating": 0, "fecha": "", "nota": ""}, "La Barranca-Mirador las Canchas-Peña Pintada": {"rating": 0, "fecha": "", "nota": ""}}};
+}
+function save(){try{localStorage.setItem(SK,JSON.stringify({routes:ST.routes,ud:ST.ud}));}catch{}}
+const ST=loadST();
+const UI={tab:'realizadas',view:'lista',search:'',sortBy:'nombre',sortDir:'asc',diffF:'all',sel:null,modal:null};
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+const h=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function diff(km,desn){const s=(km/20)+(desn/1000);return s<0.6?{l:'Fácil',c:'#4ade80'}:s<1.2?{l:'Moderada',c:'#fb923c'}:{l:'Difícil',c:'#f87171'};}
+function difColor(dif){if(!dif)return null;const m={'fácil':'#4ade80','facil':'#4ade80','moderada':'#fb923c','difícil':'#f87171','dificil':'#f87171','alta':'#f87171','media':'#fb923c','baja':'#4ade80','exigente':'#f87171'};return m[dif.toLowerCase()]||'#94a3b8';}
+function stars(v){let s='';for(let i=1;i<=5;i++)s+=`<span style="color:${i<=v?'#fbbf24':'#1e293b'};font-size:15px">★</span>`;return s;}
+function starsIn(v){let s='';for(let i=1;i<=5;i++)s+=`<span class="si" data-v="${i}" style="color:${i<=v?'#fbbf24':'#374151'};font-size:24px;cursor:pointer;padding:3px">★</span>`;return s;}
+function findR(nombre){for(const t of Object.keys(ST.routes)){const idx=ST.routes[t].findIndex(x=>x.nombre===nombre);if(idx>-1)return{r:ST.routes[t][idx],tab:t,idx};}return null;}
+function filtered(){
+  let rs=(ST.routes[UI.tab]||[]).filter(x=>x.nombre.toLowerCase().includes(UI.search.toLowerCase()));
+  if(UI.diffF!=='all')rs=rs.filter(x=>diff(x.km,x.desn).l===UI.diffF);
+  return[...rs].sort((a,b)=>{let av=a[UI.sortBy]??'',bv=b[UI.sortBy]??'';if(typeof av==='string'){av=av.toLowerCase();bv=bv.toLowerCase();}return UI.sortDir==='asc'?(av<bv?-1:av>bv?1:0):(av>bv?-1:av<bv?1:0);});
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+const $=id=>document.getElementById(id);
+function render(){$('app').innerHTML=buildApp();bindAll();}
+function partialCards(){
+  const g=$('cg'),c=$('rc');if(!g)return;
+  const fs=filtered();
+  g.innerHTML=fs.length?fs.map(buildCard).join(''):'<div style="text-align:center;padding:48px 0;color:#334155"><div style="font-size:34px;margin-bottom:8px">🗺️</div><p>Sin resultados</p></div>';
+  if(c)c.textContent=fs.length+' rutas'+(UI.search?' · "'+UI.search+'"':'');
+  bindCards();
+}
+
+function buildApp(){
+  return`<div id="app-bg" style="min-height:100vh;background:var(--bg)">${buildHeader()}
+  <div style="max-width:1160px;margin:0 auto;padding:20px">${UI.view==='stats'?buildStats():buildLista()}</div>
+  ${UI.modal?buildModal():''}</div>`;
+}
+
+// ── HEADER ────────────────────────────────────────────────────────────────────
+function buildHeader(){
+  const TABS=[{id:'realizadas',l:'Realizadas',c:'#6ee7b7',i:'✓'},{id:'pendientes',l:'Pendientes',c:'#fbbf24',i:'⏳'},{id:'otras',l:'Otras',c:'#a78bfa',i:'◎'}];
+  const tabs=UI.view==='lista'?TABS.map(t=>{const a=UI.tab===t.id;return`<button class="tab-btn btn" data-tab="${t.id}" style="padding:8px 15px;border-radius:8px 8px 0 0;border:1px solid;border-bottom:none;border-color:${a?t.c+'55':'rgba(255,255,255,0.07)'};background:${a?t.c+'12':'transparent'};color:${a?t.c:'#475569'};font-size:13px;display:inline-flex;align-items:center;gap:6px">${t.i} ${t.l}<span style="font-size:10px;padding:1px 7px;border-radius:12px;background:${a?t.c+'22':'rgba(255,255,255,0.05)'};color:${a?t.c:'#334155'}">${ST.routes[t.id].length}</span></button>`;}).join(''):'';
+  return`<div id="app-header" class="hdr" style="background:var(--bg);border-bottom:1px solid rgba(255,255,255,0.05);padding:18px 20px 0">
+  <div style="max-width:1160px;margin:0 auto">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div style="display:flex;align-items:center;gap:11px">
+        <div style="width:36px;height:36px;border-radius:9px;background:linear-gradient(135deg,#6ee7b7,#34d399);display:flex;align-items:center;justify-content:center;font-size:17px">🏔️</div>
+        <div>
+          <div style="display:flex;align-items:baseline;gap:10px">
+            <h1 style="font-family:Arial,sans-serif;font-size:20px;color:#f1f5f9;font-weight:700">Mis Rutas</h1>
+            <span style="font-family:Arial,sans-serif;font-size:15px;color:#f87171;font-style:italic;font-weight:600">By Rodri</span>
+          </div>
+          <p style="font-size:11px;color:#334155">${ST.routes.realizadas.length} realizadas · ${ST.routes.pendientes.length} pendientes</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:7px;align-items:center">
+        <button id="btn-new" class="btn" style="padding:8px 16px;background:linear-gradient(135deg,#6ee7b7,#34d399);color:#042014;font-size:13px;font-weight:700;border-radius:9px">+ Nueva ruta</button>
+        ${['lista','stats'].map(v=>`<button class="vbtn btn" data-v="${v}" style="padding:7px 12px;border-radius:7px;border:1px solid;border-color:${UI.view===v?'rgba(110,231,183,0.35)':'rgba(255,255,255,0.07)'};background:${UI.view===v?'rgba(110,231,183,0.08)':'transparent'};color:${UI.view===v?'#6ee7b7':'#475569'};font-size:12px">${v==='lista'?'📋 Lista':'📊 Stats'}</button>`).join('')}
+        <label id="btn-import" title="Importar Excel" style="padding:7px 11px;border-radius:7px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);color:#94a3b8;font-size:15px;cursor:pointer;display:inline-flex;align-items:center">📥<input type="file" id="xlsx-input" accept=".xlsx,.xls" style="display:none"></label>
+        <button id="btn-settings" class="btn" title="Ajustes" style="padding:7px 11px;border-radius:7px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);color:#94a3b8;font-size:15px">⚙️</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:2px">${tabs}</div>
+  </div></div>`;
+}
+
+// ── LISTA ─────────────────────────────────────────────────────────────────────
+function buildLista(){
+  const fs=filtered();
+  const ac={realizadas:'#6ee7b7',pendientes:'#fbbf24',otras:'#a78bfa'}[UI.tab];
+  const ctrl=`<div style="display:flex;gap:7px;margin-bottom:11px;flex-wrap:wrap">
+    <input id="si" value="${h(UI.search)}" placeholder="🔍  Buscar ruta..." style="flex:1;min-width:160px;padding:8px 13px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:8px;color:#e2e8f0;font-size:13px;outline:none">
+    <select id="df" style="padding:8px 11px;background:var(--bg2);border:1px solid rgba(255,255,255,0.07);border-radius:8px;color:#e2e8f0;font-size:13px;cursor:pointer;outline:none">
+      <option value="all" ${UI.diffF==='all'?'selected':''}>Todas</option>
+      <option value="Fácil" ${UI.diffF==='Fácil'?'selected':''}>Fácil</option>
+      <option value="Moderada" ${UI.diffF==='Moderada'?'selected':''}>Moderada</option>
+      <option value="Difícil" ${UI.diffF==='Difícil'?'selected':''}>Difícil</option>
+    </select>
+    ${[['nombre','A-Z'],['km','Km'],['desn','Desn']].map(([f,l])=>`<button class="sbtn btn" data-f="${f}" style="padding:8px 11px;border-radius:8px;border:1px solid;border-color:${UI.sortBy===f?ac+'55':'rgba(255,255,255,0.07)'};background:${UI.sortBy===f?ac+'10':'transparent'};color:${UI.sortBy===f?ac:'#475569'};font-size:12px">${l}${UI.sortBy===f?(UI.sortDir==='asc'?' ↑':' ↓'):''}</button>`).join('')}
+  </div>
+  <p id="rc" style="font-size:11.5px;color:#334155;margin-bottom:10px">${fs.length} rutas${UI.search?` · "${UI.search}"`:''}
+  </p>`;
+  const grid=`<div id="cg" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:10px">
+    ${fs.length?fs.map(buildCard).join(''):'<div style="text-align:center;padding:48px 0;color:#334155"><div style="font-size:34px;margin-bottom:8px">🗺️</div><p>Sin resultados</p></div>'}
+  </div>`;
+  return UI.sel?`<div style="display:grid;grid-template-columns:1fr 345px;gap:18px;align-items:start">${ctrl+grid}${buildDetail(UI.sel)}</div>`:ctrl+grid;
+}
+
+// ── CARD ──────────────────────────────────────────────────────────────────────
+function buildCard(r){
+  const d=diff(r.km,r.desn),ud=ST.ud[r.nombre]||{},wl=r.wl||{},sel=UI.sel&&UI.sel.nombre===r.nombre;
+  const isReal=UI.tab==='realizadas';
+  const canMove=!isReal;
+  const dp=wl.desn_pos||r.desn||0;
+  const dn=wl.desn_neg||0;
+  const tipo=wl.tipo||'';
+  const difTec=wl.dif_tec||'';
+  const puntoEnc=wl.punto||r.parking||'';
+
+  if(isReal){
+    // ── REALIZADAS: 3 líneas estrictas ──
+    // Línea 1: Nombre + Dificultad técnica (badge dificultad calculada)
+    // Línea 2: km / desn+ / desn- / tipo / valoración
+    // Línea 3: Wikiloc / Punto de encuentro / Eliminar / lápiz
+    return`<div class="card${sel?' selected':''}" data-n="${h(r.nombre)}">
+      <!-- LÍNEA 1: nombre + dificultad -->
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px">
+        <span style="font-family:Arial,sans-serif;font-size:13.5px;color:#f1f5f9;line-height:1.4;font-weight:600">${h(r.nombre)}</span>
+        <span class="badge" style="background:${d.c}1a;color:${d.c};flex-shrink:0">${difTec||d.l}</span>
+      </div>
+      <!-- LÍNEA 2: stats + valoración -->
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;min-height:20px">
+        ${r.km?`<span style="font-size:12px;color:#94a3b8">⟷ <b style="color:#cbd5e1">${r.km} km</b></span>`:''}
+        ${(()=>{const esC=(tipo||'').toLowerCase().includes('circular');const sim=dp&&dn&&Math.abs(dp-dn)<10;if(esC&&sim){const v=Math.max(dp,dn);return`<span style="font-size:12px;color:#94a3b8">↑↓ <b style="color:#cbd5e1">${v} m</b></span>`;}return(dp?`<span style="font-size:12px;color:#94a3b8">↑ <b style="color:#cbd5e1">${dp} m</b></span>`:'')+( dn?`<span style="font-size:12px;color:#94a3b8">↓ <b style="color:#cbd5e1">${dn} m</b></span>`:'');})()}
+        ${tipo?`<span style="font-size:11.5px;color:#64748b">${h(tipo)}</span>`:''}
+        ${ud.rating>0?`<span style="margin-left:auto">${stars(ud.rating)}</span>`:'<span style="margin-left:auto"></span>'}
+      </div>
+      <!-- LÍNEA 3: Wikiloc / Punto encuentro / Eliminar / lápiz -->
+      <div style="display:flex;align-items:center;gap:6px;min-height:28px">
+        ${r.web?`<a href="${h(r.web)}" target="_blank" onclick="event.stopPropagation()" style="font-size:11px;color:#6ee7b7;font-weight:600;display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:6px;border:1px solid rgba(110,231,183,0.2);background:rgba(110,231,183,0.06);flex-shrink:0">🔗 Wikiloc</a>`:'<span style="width:66px"></span>'}
+        ${puntoEnc?`<button class="pe-btn btn" data-n="${h(r.nombre)}" onclick="event.stopPropagation()" title="${h(puntoEnc)}" style="font-size:13px;padding:3px 7px;background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.2);color:#fbbf24;border-radius:6px;flex-shrink:0">📍</button>`:'<span style="width:28px"></span>'}
+        <div class="send-wrap" style="position:relative;flex-shrink:0">
+          <button class="send-btn btn" data-n="${h(r.nombre)}" onclick="event.stopPropagation();this.nextElementSibling.style.display=this.nextElementSibling.style.display==='block'?'none':'block'" style="font-size:11px;padding:3px 9px;background:rgba(110,231,183,0.08);border:1px solid rgba(110,231,183,0.25);color:#6ee7b7;border-radius:6px;white-space:nowrap">Enviar a ▾</button>
+          <div class="send-menu" style="display:none;position:absolute;bottom:110%;left:0;background:var(--bg2);border:1px solid rgba(255,255,255,0.12);border-radius:8px;overflow:hidden;min-width:110px;z-index:99;box-shadow:0 4px 12px rgba(0,0,0,0.4)">
+            <div class="send-opt btn" data-n="${h(r.nombre)}" data-to="pendientes" onclick="event.stopPropagation()" style="padding:7px 12px;font-size:12px;color:#fbbf24;cursor:pointer">⏳ Pendientes</div>
+            <div class="send-opt btn" data-n="${h(r.nombre)}" data-to="otras" onclick="event.stopPropagation()" style="padding:7px 12px;font-size:12px;color:#a78bfa;cursor:pointer;border-top:1px solid rgba(255,255,255,0.07)">◎ Otras</div>
+          </div>
+        </div>
+        <button class="del-btn btn" data-n="${h(r.nombre)}" onclick="event.stopPropagation()" style="font-size:11px;padding:3px 9px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.25);color:#f87171;border-radius:6px;flex-shrink:0">🗑 Eliminar</button>
+        <button class="eb btn" data-n="${h(r.nombre)}" onclick="event.stopPropagation()" style="margin-left:auto;font-size:13px;padding:3px 8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);color:#e8a020;border-radius:6px;flex-shrink:0">✏️</button>
+      </div>
+    </div>`;
+  }
+
+  // ── PENDIENTES / OTRAS: layout original ──
+  return`<div class="card${sel?' selected':''}" data-n="${h(r.nombre)}">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:9px">
+      <span style="font-family:Arial,sans-serif;font-size:13.5px;color:#f1f5f9;line-height:1.4;font-weight:600">${h(r.nombre)}</span>
+      <span class="badge" style="background:${(difColor(difTec)||d.c)}1a;color:${difColor(difTec)||d.c};flex-shrink:0">${difTec||d.l}</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+      <span style="font-size:12px;color:#94a3b8">⟷ <b style="color:#cbd5e1">${r.km} km</b></span>
+      ${(()=>{const esC=(tipo||'').toLowerCase().includes('circular');const sim=dp&&dn&&Math.abs(dp-dn)<10;if(esC&&sim){const v=Math.max(dp,dn);return`<span style="font-size:12px;color:#94a3b8">↑↓ <b style="color:#cbd5e1">${v} m</b></span>`;}return`<span style="font-size:12px;color:#94a3b8">↑ <b style="color:#cbd5e1">${dp} m</b></span>`+(dn?`<span style="font-size:12px;color:#94a3b8">↓ <b style="color:#cbd5e1">${dn} m</b></span>`:'');})()}
+      ${tipo?`<span style="font-size:11.5px;color:#64748b">${h(tipo)}</span>`:''}
+      ${ud.fecha?`<span style="font-size:11px;color:#334155">📅 ${ud.fecha}</span>`:''}
+    </div>
+    ${ud.rating>0?`<div style="margin-bottom:6px">${stars(ud.rating)}</div>`:''}
+    ${ud.nota?`<p style="font-size:11px;color:#475569;font-style:italic;margin-bottom:6px;line-height:1.4">"${h(ud.nota)}"</p>`:''}
+    <div style="display:flex;align-items:center;gap:6px;margin-top:5px">
+      ${r.web?`<a href="${h(r.web)}" target="_blank" onclick="event.stopPropagation()" style="font-size:11px;color:#6ee7b7;font-weight:600;display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:6px;border:1px solid rgba(110,231,183,0.2);background:rgba(110,231,183,0.06)">🔗 Wikiloc</a>`:''}
+      ${puntoEnc?`<button class="pe-btn btn" data-n="${h(r.nombre)}" onclick="event.stopPropagation()" title="${h(puntoEnc)}" style="font-size:13px;padding:3px 7px;background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.2);color:#fbbf24;border-radius:6px;flex-shrink:0">📍</button>`:''}
+      <div class="send-wrap" style="position:relative;flex-shrink:0">
+        <button class="send-btn btn" data-n="${h(r.nombre)}" onclick="event.stopPropagation();this.nextElementSibling.style.display=this.nextElementSibling.style.display==='block'?'none':'block'" style="font-size:11px;padding:3px 9px;background:rgba(110,231,183,0.08);border:1px solid rgba(110,231,183,0.25);color:#6ee7b7;border-radius:6px;white-space:nowrap">Enviar a ▾</button>
+        <div class="send-menu" style="display:none;position:absolute;bottom:110%;left:0;background:var(--bg2);border:1px solid rgba(255,255,255,0.12);border-radius:8px;overflow:hidden;min-width:110px;z-index:99;box-shadow:0 4px 12px rgba(0,0,0,0.4)">
+          ${UI.tab==='pendientes'?`
+            <div class="send-opt btn" data-n="${h(r.nombre)}" data-to="realizadas" onclick="event.stopPropagation()" style="padding:7px 12px;font-size:12px;color:#6ee7b7;cursor:pointer">✅ Realizadas</div>
+            <div class="send-opt btn" data-n="${h(r.nombre)}" data-to="otras" onclick="event.stopPropagation()" style="padding:7px 12px;font-size:12px;color:#a78bfa;cursor:pointer;border-top:1px solid rgba(255,255,255,0.07)">◎ Otras</div>
+          `:`
+            <div class="send-opt btn" data-n="${h(r.nombre)}" data-to="realizadas" onclick="event.stopPropagation()" style="padding:7px 12px;font-size:12px;color:#6ee7b7;cursor:pointer">✅ Realizadas</div>
+            <div class="send-opt btn" data-n="${h(r.nombre)}" data-to="pendientes" onclick="event.stopPropagation()" style="padding:7px 12px;font-size:12px;color:#fbbf24;cursor:pointer;border-top:1px solid rgba(255,255,255,0.07)">⏳ Pendientes</div>
+          `}
+        </div>
+      </div>
+      <button class="del-btn btn" data-n="${h(r.nombre)}" onclick="event.stopPropagation()" style="font-size:11px;padding:3px 9px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.25);color:#f87171;border-radius:6px">🗑 Eliminar</button>
+      <button class="eb btn" data-n="${h(r.nombre)}" onclick="event.stopPropagation()" style="margin-left:auto;font-size:13px;padding:3px 8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);color:#64748b;border-radius:6px">✏️</button>
+    </div>
+  </div>`;
+}
+
+// ── DETAIL ────────────────────────────────────────────────────────────────────
+function buildDetail(r){
+  const d=diff(r.km,r.desn),ud=ST.ud[r.nombre]||{},wl=r.wl||{};
+  const canMove=UI.tab!=='realizadas';
+  const punto=wl.punto||r.parking||'';
+  const row=(k,v)=>v?`<div class="drow"><span class="dk">${k}</span><span class="dv">${h(String(v))}</span></div>`:'';
+  return`<div id="dp">
+    <!-- Cabecera: badge + cerrar -->
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <span class="badge" style="background:${(difColor(wl.dif_tec)||d.c)}1a;color:${difColor(wl.dif_tec)||d.c}">${wl.dif_tec||d.l}</span>
+      <button id="cd" style="display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:7px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#94a3b8;cursor:pointer;font-size:12px;font-weight:500">✕ Cerrar</button>
+    </div>
+    <h2 style="font-family:Arial,sans-serif;font-size:16px;color:#f1f5f9;margin-bottom:10px;line-height:1.35">${h(r.nombre)}</h2>
+    <div style="margin-bottom:10px">
+      ${row('⟷ Distancia', r.km+' km')}
+      ${row('🔄 Tipo ruta', wl.tipo)}
+      ${row('🎯 Dific. técnica', wl.dif_tec)}
+      ${row('↑ Desnivel +', (wl.desn_pos||r.desn)?((wl.desn_pos||r.desn)+' m'):'')}
+      ${row('↓ Desnivel −', wl.desn_neg?(wl.desn_neg+' m'):'')}
+      ${row('⬆ Alt. máxima', wl.alt_max?(wl.alt_max+' m'):'')}
+      ${row('⬇ Alt. mínima', wl.alt_min?(wl.alt_min+' m'):'')}
+      ${punto?`<div class="drow"><span class="dk" style="flex-shrink:0">📍 Punto encuentro</span><a href="https://maps.google.com/?q=${encodeURIComponent(punto)}" target="_blank" onclick="event.stopPropagation()" title="${h(punto)}" style="font-size:12.5px;font-weight:700;color:#fbbf24;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1;display:block">${h(punto)}</a></div>`:''} 
+    </div>
+    ${r.web?`<a href="${h(r.web)}" target="_blank" style="display:flex;align-items:center;gap:7px;padding:8px 12px;border-radius:9px;background:rgba(110,231,183,0.06);border:1px solid rgba(110,231,183,0.12);color:#6ee7b7;font-size:12px;font-weight:600;margin-bottom:9px">🔗 Ver en Wikiloc</a>`:''}
+    ${canMove?`<button class="mb move-btn" data-n="${h(r.nombre)}" style="width:100%;padding:8px;border-radius:8px;margin-bottom:9px;font-size:13px">✅ Mover a Realizadas</button>`:''}
+    <div style="border-top:1px solid rgba(255,255,255,0.05);padding-top:10px">
+      <p style="font-size:10px;color:#334155;font-weight:700;letter-spacing:.5px;margin-bottom:6px">MIS DATOS</p>
+      ${ud.rating>0?`<div style="margin-bottom:4px">${stars(ud.rating)}</div>`:'<p style="color:#1e293b;font-size:12px;margin-bottom:4px">Sin valorar</p>'}
+      ${ud.fecha?`<p style="font-size:12px;color:#64748b;margin-top:4px">📅 ${ud.fecha}</p>`:''}
+      ${ud.nota?`<p style="font-size:12px;color:#64748b;font-style:italic;margin-top:4px;line-height:1.4">"${h(ud.nota)}"</p>`:''}
+      <button class="eb btn" data-n="${h(r.nombre)}" style="width:100%;margin-top:8px;padding:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);color:#94a3b8;font-size:13px">✏️ Editar mis datos</button>
+    </div>
+  </div>`;
+}
+
+// ── MODAL ─────────────────────────────────────────────────────────────────────
+function buildModal(){
+  const m=UI.modal;
+  if(m.type==='edit'||m.type==='modify')return buildModifyModal(m.r);
+  if(m.type==='new')return buildNewModal(m.d||{});
+  return'';
+}
+
+function buildModifyModal(r){
+  const ud=ST.ud[r.nombre]||{};
+  const wl=r.wl||{};
+  const hasUrl=r.web&&r.web.startsWith('http');
+  const nd=s=>(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const dv=nd(wl.dif_tec||'');
+  return`<div class="overlay" id="ov">
+  <div class="modal" style="max-width:960px;padding:16px 20px;max-height:95vh;overflow:hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div style="display:flex;align-items:baseline;gap:12px">
+        <h3 style="font-size:18px;color:#f1f5f9;font-weight:700">Modificar ruta</h3>
+        <span style="font-size:14px;color:#f87171;font-style:italic;font-weight:600">By Rodri</span>
+      </div>
+      <button id="mc" class="btn" style="background:none;border:none;color:#475569;font-size:20px;padding:0;line-height:1">✕</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start">
+      <!-- IZQUIERDA -->
+      <div style="display:flex;flex-direction:column;gap:5px">
+        <label class="fl" style="margin:0">🔗 URL de Wikiloc</label>
+        <div style="display:flex;gap:6px">
+          <input id="m-url" class="fi" style="flex:1;padding:7px 10px;font-size:12px" value="${h(r.web||'')}" placeholder="https://es.wikiloc.com/...">
+          ${hasUrl
+            ?`<a href="${h(r.web)}" target="_blank" id="open-wl-btn" style="display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:8px;background:rgba(110,231,183,0.12);border:1px solid rgba(110,231,183,0.3);color:#6ee7b7;font-size:12px;font-weight:700;white-space:nowrap;flex-shrink:0">🔗 Abrir</a>`
+            :`<button id="open-wl-btn" class="btn" style="padding:7px 12px;background:rgba(110,231,183,0.12);border:1px solid rgba(110,231,183,0.3);color:#6ee7b7;font-size:12px;white-space:nowrap;flex-shrink:0">🔗 Abrir</button>`}
+        </div>
+        <label class="fl" style="margin:0">📄 Pegar bloque de estadísticas</label>
+        <textarea id="wl-paste" class="fi" rows="7" style="font-size:12px;line-height:1.7;resize:none;overflow-y:auto;padding:7px 10px" placeholder="Estadísticas de la ruta
+Distancia
+13,88 km
+Desnivel positivo
+380 m
+Dificultad técnica
+Fácil
+Desnivel negativo
+380 m
+Altitud máxima
+865 m
+Altitud mínima
+548 m
+Tipo de ruta
+Circular"></textarea>
+        <label class="fl" style="margin-top:4px">📝 Notas</label>
+        <textarea id="m-nota" class="fi" rows="3" style="padding:7px 10px;font-size:12px;resize:none">${h(ud.nota||'')}</textarea>
+        <button id="parse-btn" class="btn" style="margin-top:6px;padding:10px;background:linear-gradient(135deg,#6ee7b7,#34d399);color:#042014;font-weight:700;font-size:13px;border-radius:9px">→ Extraer datos</button>
+      </div>
+
+      <!-- DERECHA -->
+      <div style="display:flex;flex-direction:column;gap:0">
+        <label class="fl" style="margin-top:0;font-size:10px">Nombre de la ruta *</label>
+        <input id="m-nom" class="fi" style="padding:7px 10px;font-size:12px;margin-bottom:4px" value="${h(r.nombre||'')}" placeholder="Nombre...">
+
+        <div class="g2" style="gap:6px">
+          <div>
+            <label class="fl">Tipo de ruta</label>
+            <select id="m-tipo" class="fi" style="cursor:pointer">
+              <option value="">Selecciona...</option>
+              <option value="Circular" ${(wl.tipo||'')==='Circular'?'selected':''}>Circular</option>
+              <option value="Solo ida" ${(wl.tipo||'')==='Solo ida'?'selected':''}>Solo ida</option>
+            </select>
+          </div>
+          <div>
+            <label class="fl">Dificultad técnica</label>
+            <select id="m-dif" class="fi" style="cursor:pointer">
+              <option value="">Selecciona...</option>
+              <option value="Fácil" ${nd(wl.dif_tec||'')==='facil'?'selected':''}>Fácil</option>
+              <option value="Moderado" ${nd(wl.dif_tec||'')==='moderado'?'selected':''}>Moderado</option>
+              <option value="Difícil" ${nd(wl.dif_tec||'')==='dificil'?'selected':''}>Difícil</option>
+            </select>
+          </div>
+          <div><label class="fl">Distancia (km)</label><input id="m-km" class="fi" style="padding:7px 10px;font-size:12px" type="number" step="0.01" value="${r.km||''}"></div>
+          <div><label class="fl">Altitud máxima (m)</label><input id="m-amax" class="fi" style="padding:7px 10px;font-size:12px" type="number" value="${wl.alt_max||''}"></div>
+          <div><label class="fl">Desnivel positivo (m)</label><input id="m-dp" class="fi" style="padding:7px 10px;font-size:12px" type="number" value="${wl.desn_pos||r.desn||''}"></div>
+          <div><label class="fl">Altitud mínima (m)</label><input id="m-amin" class="fi" style="padding:7px 10px;font-size:12px" type="number" value="${wl.alt_min||''}"></div>
+          <div><label class="fl">Desnivel negativo (m)</label><input id="m-dn" class="fi" style="padding:7px 10px;font-size:12px" type="number" value="${wl.desn_neg||''}"></div>
+          <div><label class="fl">Punto de encuentro</label><input id="m-punto" class="fi" style="padding:7px 10px;font-size:12px" value="${h(wl.punto||r.parking||'')}" placeholder="Parking, coordenadas..."></div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px">
+          <div>
+            <label class="fl" style="font-size:10px">⭐ Valoración</label>
+            <div id="sw" style="margin-top:4px">${starsIn(ud.rating||0)}</div>
+            <input type="hidden" id="rv" value="${ud.rating||0}">
+          </div>
+          <div>
+            <label class="fl" style="font-size:10px">📅 Fecha realizada</label>
+            <input type="date" id="m-fecha" class="fi" style="padding:7px 10px;font-size:12px;margin-top:2px" value="${ud.fecha||''}">
+          </div>
+        </div>
+
+        <div id="parse-msg" style="min-height:12px;font-size:11px;margin-top:4px;color:transparent">·</div>
+
+        <div style="display:flex;gap:8px;margin-top:6px">
+          <button id="mc2" class="btn" style="flex:1;padding:10px 0;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);color:#64748b;font-size:13px">Cancelar</button>
+          <button id="ms" class="btn" style="flex:2;padding:10px 0;background:linear-gradient(135deg,#6ee7b7,#34d399);color:#042014;font-weight:700;font-size:13px">Guardar ruta</button>
+        </div>
+      </div>
+    </div>
+  </div></div>`;
+}
+
+function buildNewModal(d){
+  const hasUrl=d.web&&d.web.startsWith('http');
+  return`<div class="overlay" id="ov">
+  <div class="modal" style="max-width:900px;padding:28px 32px">
+
+    <!-- TÍTULO -->
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:22px">
+      <div style="display:flex;align-items:baseline;gap:14px">
+        <h3 style="font-family:Arial,sans-serif;font-size:22px;color:#f1f5f9;font-weight:700">Nueva ruta</h3>
+        <span style="font-family:Arial,sans-serif;font-size:16px;color:#f87171;font-style:italic;font-weight:600">By Rodri</span>
+      </div>
+      <button id="mc" class="btn" style="background:none;border:none;color:#475569;font-size:24px;padding:0;line-height:1">✕</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+
+      <!-- IZQUIERDA -->
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <label class="fl" style="margin:0">🔗 URL de Wikiloc</label>
+        <div style="display:flex;gap:8px">
+          <input id="n-url" class="fi" style="flex:1" value="${h(d.web||'')}" placeholder="https://es.wikiloc.com/...">
+          ${hasUrl
+            ?`<a href="${h(d.web)}" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:8px;background:rgba(110,231,183,0.12);border:1px solid rgba(110,231,183,0.3);color:#6ee7b7;font-size:13px;font-weight:700;white-space:nowrap;flex-shrink:0">🔗 Abrir</a>`
+            :`<button id="open-wl-btn" class="btn" style="padding:9px 16px;background:rgba(110,231,183,0.12);border:1px solid rgba(110,231,183,0.3);color:#6ee7b7;font-size:13px;white-space:nowrap;flex-shrink:0">🔗 Abrir</button>`}
+        </div>
+        <label class="fl" style="margin:0">📄 Pegar bloque de estadísticas</label>
+        <textarea id="wl-paste" class="fi" rows="10" style="font-size:12.5px;line-height:1.9;resize:none;overflow-y:auto" placeholder="Estadísticas de la ruta
+Distancia
+13,88 km
+Desnivel positivo
+380 m
+Dificultad técnica
+Fácil
+Desnivel negativo
+380 m
+Altitud máxima
+865 m
+Altitud mínima
+548 m
+Tipo de ruta
+Circular">${h(d._paste||'')}</textarea>
+        <button id="parse-btn" class="btn" style="padding:11px;background:linear-gradient(135deg,#6ee7b7,#34d399);color:#042014;font-weight:700;font-size:14px;border-radius:9px">→ Extraer datos</button>
+      </div>
+
+      <!-- DERECHA -->
+      <div style="display:flex;flex-direction:column;gap:0">
+        <label class="fl" style="margin-top:0">Nombre de la ruta *</label>
+        <input id="n-nom" class="fi" value="${h(d.nombre||'')}" placeholder="Nombre...">
+
+        <div class="g2">
+          <div><label class="fl">Tipo de ruta</label><select id="n-tipo" class="fi" style="cursor:pointer"><option value="">Selecciona...</option><option value="Circular" ${(d.tipo||'')==='Circular'?'selected':''}>Circular</option><option value="Solo ida" ${(d.tipo||'')==='Solo ida'?'selected':''}>Solo ida</option></select></div>
+          <div><label class="fl">Dificultad técnica</label><select id="n-dif" class="fi" style="cursor:pointer"><option value="">Selecciona...</option><option value="Fácil" ${(d.dif||'')==='Fácil'?'selected':''}>Fácil</option><option value="Moderada" ${(d.dif||'')==='Moderada'?'selected':''}>Moderada</option><option value="Difícil" ${(d.dif||'')==='Difícil'?'selected':''}>Difícil</option></select></div>
+          <div><label class="fl">Distancia (km)</label><input id="n-km" class="fi" type="number" step="0.1" value="${d.km||''}" placeholder="0"></div>
+          <div><label class="fl">Altitud máxima (m)</label><input id="n-amax" class="fi" type="number" value="${d.amax||''}" placeholder="0"></div>
+          <div><label class="fl">Desnivel positivo (m)</label><input id="n-dp" class="fi" type="number" value="${d.dp||''}" placeholder="0"></div>
+          <div><label class="fl">Altitud mínima (m)</label><input id="n-amin" class="fi" type="number" value="${d.amin||''}" placeholder="0"></div>
+          <div><label class="fl">Desnivel negativo (m)</label><input id="n-dn" class="fi" type="number" value="${d.dn||''}" placeholder="0"></div>
+          <div><label class="fl">Punto de encuentro</label><input id="n-punto" class="fi" value="${h(d.punto||'')}" placeholder="Parking, coordenadas..."></div>
+        </div>
+
+        <!-- Última fila: Guardar en + Cancelar + Añadir ruta -->
+        <label class="fl">Guardar en</label>
+        <div style="display:flex;gap:10px;align-items:center;margin-top:2px">
+          <select id="n-dest" class="fi" style="flex:1.1;min-width:0">
+            <option value="pendientes" ${(d.dest||'pendientes')==='pendientes'?'selected':''}>Pendientes</option>
+            <option value="realizadas" ${d.dest==='realizadas'?'selected':''}>Realizadas</option>
+            <option value="otras" ${d.dest==='otras'?'selected':''}>Otras</option>
+          </select>
+          <button id="mc2" class="btn" style="flex:1;padding:10px 0;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);color:#64748b;font-size:13.5px;min-width:0">Cancelar</button>
+          <button id="ns" class="btn" style="flex:1.4;padding:10px 0;background:linear-gradient(135deg,#6ee7b7,#34d399);color:#042014;font-weight:700;font-size:13.5px;min-width:0">Añadir ruta</button>
+        </div>
+      </div>
+
+    </div>
+  </div></div>`;
+}
+
+// ── STATS ─────────────────────────────────────────────────────────────────────
+function buildStats(){
+  const R=ST.routes.realizadas,tk=R.reduce((s,r)=>s+r.km,0),td=R.reduce((s,r)=>s+r.desn,0);
+  const rated=R.filter(r=>ST.ud[r.nombre]?.rating>0).sort((a,b)=>(ST.ud[b.nombre]?.rating||0)-(ST.ud[a.nombre]?.rating||0));
+  const avg=rated.length?(rated.reduce((s,r)=>s+(ST.ud[r.nombre]?.rating||0),0)/rated.length).toFixed(1):'—';
+  const dc={Fácil:0,Moderada:0,Difícil:0};R.forEach(r=>{dc[diff(r.km,r.desn).l]++;});
+  const kmB=[['<10km',R.filter(r=>r.km<10).length],['10-14km',R.filter(r=>r.km>=10&&r.km<15).length],['15-19km',R.filter(r=>r.km>=15&&r.km<20).length],['≥20km',R.filter(r=>r.km>=20).length]];
+  const mxD=Math.max(...Object.values(dc),1),mxK=Math.max(...kmB.map(b=>b[1]),1);
+  const months={};R.forEach(r=>{const f=ST.ud[r.nombre]?.fecha;if(f){const m=f.slice(0,7);months[m]=(months[m]||0)+1;}});
+  const mArr=Object.entries(months).sort().slice(-12),mxM=mArr.length?Math.max(...mArr.map(m=>m[1])):1;
+  return`<h2 style="font-family:Arial,sans-serif;font-size:20px;color:#f1f5f9;margin-bottom:18px">Estadísticas</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;margin-bottom:22px">
+    ${[['Realizadas',R.length,'#6ee7b7'],['Pendientes',ST.routes.pendientes.length,'#fbbf24'],['Km totales',Math.round(tk)+' km','#60a5fa'],['Desnivel total',(td/1000).toFixed(1)+' km','#a78bfa'],['Val. media',avg+' ★','#fb923c'],['Valoradas',rated.length,'#f472b6']].map(([l,v,c])=>`
+      <div style="background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.06);border-radius:11px;padding:13px;text-align:center">
+        <div style="font-size:19px;font-weight:700;color:#ffffff;font-family:Arial,sans-serif">${v}</div>
+        <div style="font-size:10.5px;color:#ffffff;margin-top:3px">${l}</div>
+      </div>`).join('')}
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:13px">
+    <div class="chart-box"><h4>Dificultad</h4><div class="bar-wrap">
+      ${[['Fácil','#4ade80'],['Moderada','#fb923c'],['Difícil','#f87171']].map(([l,c])=>`<div class="bar-row"><span class="lbl">${l}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(dc[l]/mxD*100)}%;background:${c}bb"></div></div><span class="bar-val">${dc[l]}</span></div>`).join('')}
+    </div></div>
+    <div class="chart-box"><h4>Distancia</h4><div class="bar-wrap">
+      ${kmB.map(([l,v])=>`<div class="bar-row"><span class="lbl">${l}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(v/mxK*100)}%;background:#60a5fabb"></div></div><span class="bar-val">${v}</span></div>`).join('')}
+    </div></div>
+  </div>
+  ${mArr.length?`<div class="chart-box" style="margin-bottom:13px"><h4>Actividad mensual</h4><div class="bar-wrap">${mArr.map(([m,v])=>`<div class="bar-row"><span class="lbl">${m.slice(5)+'/'+m.slice(2,4)}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(v/mxM*100)}%;background:#6ee7b7bb"></div></div><span class="bar-val">${v}</span></div>`).join('')}</div></div>`:''}
+  <div class="chart-box"><h4>Mejor valoradas</h4><div style="display:flex;flex-direction:column;gap:9px;padding-top:3px">
+    ${rated.length?rated.slice(0,8).map((r,i)=>{const rv=(ST.ud[r.nombre]||{}).rating||0;return`<div style="display:flex;align-items:center;gap:9px"><span style="font-size:11px;color:#ffffff;width:14px;text-align:right">${i+1}</span><span style="font-size:12px;color:#ffffff;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${h(r.nombre)}</span><span>${stars(rv)}</span></div>`;}).join(''):'<p style="color:#ffffff;font-size:12px">Aún no has valorado ninguna ruta.</p>'}
+  </div></div>`;
+}
+
+// ── EVENTS ────────────────────────────────────────────────────────────────────
+function parseWikiloc(text){
+  const lines=text.split('\n').map(l=>l.trim()).filter(Boolean);
+  const res={};
+  for(let i=0;i<lines.length;i++){
+    const l=lines[i].toLowerCase();
+    const next=lines[i+1]||'';
+    if(l.includes('distancia')&&!l.includes('desnivel')){
+      const m=next.match(/([\d,\.]+)\s*km/i);
+      if(m)res.km=parseFloat(m[1].replace(',','.'));
+    }
+    if(l.includes('desnivel positivo')||l.includes('desnivel+')){ 
+      const m=next.match(/([\d,\.]+)\s*m/i);
+      if(m)res.dp=parseFloat(m[1].replace(',','.'));
+    }
+    if(l.includes('desnivel negativo')||l.includes('desnivel-')){
+      const m=next.match(/([\d,\.]+)\s*m/i);
+      if(m)res.dn=parseFloat(m[1].replace(',','.'));
+    }
+    if(l.includes('altitud m') && l.includes('xima')){
+      const m=next.match(/([\d,\.]+)\s*m/i);
+      if(m)res.amax=parseFloat(m[1].replace(',','.'));
+    }
+    if(l.includes('altitud m') && l.includes('nima')){
+      const m=next.match(/([\d,\.]+)\s*m/i);
+      if(m)res.amin=parseFloat(m[1].replace(',','.'));
+    }
+    if(l.includes('dificultad')){
+      const raw=(next||'').trim();
+      const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+      const rl=norm(raw);
+      if(rl.includes('facil')||rl.includes('baja')||rl.includes('easy'))res.dif='F\u00e1cil';
+      else if(rl.includes('moderad')||rl.includes('media')||rl.includes('moderate')||rl.includes('medio'))res.dif='Moderado';
+      else if(rl.includes('dificil')||rl.includes('alta')||rl.includes('exigente')||rl.includes('hard'))res.dif='Dif\u00edcil';
+      else res.dif=raw;
+    }
+    if(l.includes('tipo de ruta')||l.includes('tipo ruta')){
+      res.tipo=next;
+    }
+  }
+  return res;
+}
+
+function collectNew(){
+  return{
+    web:$('n-url')?.value||'',nombre:$('n-nom')?.value||'',
+    tipo:$('n-tipo')?.value||'',dif:$('n-dif')?.value||'',
+    km:parseFloat($('n-km')?.value)||0,dp:parseFloat($('n-dp')?.value)||0,
+    dn:parseFloat($('n-dn')?.value)||0,amax:parseFloat($('n-amax')?.value)||0,
+    amin:parseFloat($('n-amin')?.value)||0,punto:$('n-punto')?.value||'',
+    dest:$('n-dest')?.value||'pendientes'
+  };
+}
+
+function bindCards(){
+  document.querySelectorAll('.card').forEach(c=>c.addEventListener('click',()=>{
+    const f=findR(c.dataset.n);
+    UI.sel=(UI.sel&&UI.sel.nombre===c.dataset.n)?null:(f?f.r:null);render();
+  }));
+  document.querySelectorAll('.eb').forEach(b=>b.addEventListener('click',e=>{
+    e.stopPropagation();const f=findR(b.dataset.n);
+    if(f){UI.modal={type:'edit',r:f.r};render();}
+  }));
+  document.querySelectorAll('.pe-btn').forEach(b=>b.addEventListener('click',e=>{
+    e.stopPropagation();
+    const f=findR(b.dataset.n);
+    const punto=(f?.r?.wl?.punto||f?.r?.parking||'');
+    if(punto){
+      const url=`https://maps.google.com/?q=${encodeURIComponent(punto)}`;
+      window.open(url,'_blank');
+    }
+  }));
+
+  // Enviar a: mover ruta entre tabs
+  document.querySelectorAll('.send-opt').forEach(b=>b.addEventListener('click',e=>{
+    e.stopPropagation();
+    const name=b.dataset.n;
+    const to=b.dataset.to;
+    const f=findR(name);
+    if(!f||!to)return;
+    ST.routes[f.tab].splice(f.idx,1);
+    ST.routes[to].push(f.r);
+    if(UI.sel?.nombre===name)UI.sel=null;
+    save();render();
+  }));
+
+  // Cerrar menús send al hacer clic fuera
+  document.addEventListener('click',()=>{
+    document.querySelectorAll('.send-menu').forEach(m=>m.style.display='none');
+  },true);
+  document.querySelectorAll('.del-btn').forEach(b=>b.addEventListener('click',e=>{
+    e.stopPropagation();
+    if(!confirm(`¿Eliminar "${b.dataset.n}"?`))return;
+    for(const t of['pendientes','otras','realizadas']){
+      const i=ST.routes[t].findIndex(x=>x.nombre===b.dataset.n);
+      if(i>-1){ST.routes[t].splice(i,1);break;}
+    }
+    if(UI.sel?.nombre===b.dataset.n)UI.sel=null;
+    save();render();
+  }));
+  document.querySelectorAll('.mb').forEach(b=>b.addEventListener('click',e=>{
+    e.stopPropagation();moveToRealizadas(b.dataset.n);
+  }));
+}
+
+function bindAll(){
+  document.querySelectorAll('.vbtn').forEach(b=>b.addEventListener('click',()=>{UI.view=b.dataset.v;render();}));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.addEventListener('click',()=>{UI.tab=b.dataset.tab;UI.search='';UI.sel=null;render();}));
+  // search — partial update, keep focus
+  const si=$('si');
+  if(si){
+    si.addEventListener('input',e=>{UI.search=e.target.value;partialCards();});
+    si.focus();si.setSelectionRange(si.value.length,si.value.length);
+  }
+  $('df')?.addEventListener('change',e=>{UI.diffF=e.target.value;partialCards();});
+  document.querySelectorAll('.sbtn').forEach(b=>b.addEventListener('click',()=>{
+    if(UI.sortBy===b.dataset.f)UI.sortDir=UI.sortDir==='asc'?'desc':'asc';
+    else{UI.sortBy=b.dataset.f;UI.sortDir='asc';}
+    partialCards();
+  }));
+  bindCards();
+  $('cd')?.addEventListener('click',()=>{UI.sel=null;render();});
+  // "Editar datos Wikiloc" button in detail panel — open wl modal
+  // dp-wl button removed; lápiz handles all editing
+  $('btn-new')?.addEventListener('click',()=>{UI.modal={type:'new',d:{}};render();});
+  // overlay/cancel
+  $('mc')?.addEventListener('click',()=>{UI.modal=null;render();});
+  $('mc2')?.addEventListener('click',()=>{UI.modal=null;render();});
+  $('ov')?.addEventListener('click',e=>{if(e.target===$('ov')){UI.modal=null;render();}});
+  bindStars();
+  // modify save (lápiz modal)
+  $('ms')?.addEventListener('click',()=>{
+    const r=UI.modal.r;
+    const oldNom=r.nombre;
+    const newNom=($('m-nom')?.value||'').trim();
+    if(!newNom){alert('El nombre no puede estar vacío');return;}
+    const numF=(id,old)=>{const e=$(id);if(!e)return old;const v=(e.value||'').trim().replace(',','.');const n=parseFloat(v);return isNaN(n)?old:n;};
+    const strF=(id,old)=>{const e=$(id);return e?e.value.trim():(old||'');};
+    r.nombre=newNom;
+    r.km=numF('m-km',r.km);
+    r.web=strF('m-url',r.web);
+    r.parking=strF('m-punto',r.parking);
+    r.desn=numF('m-dp',r.desn);
+    const rawDif=strF('m-dif','');
+    const validDifs=['Fácil','Moderado','Difícil'];
+    const dif_tec=validDifs.includes(rawDif)?rawDif:(rawDif||(r.wl||{}).dif_tec||'');
+    r.wl={
+      tipo:strF('m-tipo',''),
+      dif_tec,
+      desn_pos:numF('m-dp',0),
+      desn_neg:numF('m-dn',0),
+      alt_max:numF('m-amax',0),
+      alt_min:numF('m-amin',0),
+      punto:strF('m-punto','')
+    };
+    const prevUd=ST.ud[oldNom]||{};
+    const newUd={...prevUd,rating:parseInt($('rv')?.value)||0,fecha:strF('m-fecha',''),nota:strF('m-nota','')};
+    if(oldNom!==newNom)delete ST.ud[oldNom];
+    ST.ud[newNom]=newUd;
+    if(UI.sel?.nombre===oldNom)UI.sel=r;
+    save();UI.modal=null;render();
+  });
+  // parse wikiloc block — works for both new-route and modify modal
+  $('parse-btn')?.addEventListener('click',()=>{
+    const txt=$('wl-paste')?.value||'';
+    if(!txt.trim()){
+      const msg=$('parse-msg');if(msg){msg.textContent='⚠️ Pega primero el bloque de estadísticas';msg.style.color='#fb923c';}
+      return;
+    }
+    const p=parseWikiloc(txt);
+    const isNew=!!$('n-km');
+    const prefix=isNew?'n-':'m-';
+    if(p.km)    {const e=$(prefix+'km');   if(e)e.value=p.km;}
+    if(p.dp)    {const e=$(prefix+'dp');   if(e)e.value=p.dp;}
+    if(p.dn)    {const e=$(prefix+'dn');   if(e)e.value=p.dn;}
+    if(p.amax)  {const e=$(prefix+'amax'); if(e)e.value=p.amax;}
+    if(p.amin)  {const e=$(prefix+'amin'); if(e)e.value=p.amin;}
+    if(p.dif){
+      const e=$(prefix+'dif');
+      if(e){
+        const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+        const opts=Array.from(e.options);
+        const match=opts.find(o=>norm(o.value)===norm(p.dif))||opts.find(o=>norm(o.value).includes(norm(p.dif)))||opts.find(o=>norm(p.dif).includes(norm(o.value)));
+        if(match){e.value=match.value;}else{e.value=p.dif;}
+        e.dispatchEvent(new Event('change'));
+      }
+    }
+    if(p.tipo){
+      const e=$(prefix+'tipo');
+      if(e){
+        const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+        const opts=Array.from(e.options);
+        const match=opts.find(o=>norm(o.value)===norm(p.tipo));
+        if(match){e.value=match.value;}else{e.value=p.tipo;}
+        e.dispatchEvent(new Event('change'));
+      }
+    }
+    const msg=$('parse-msg');
+    const found=Object.keys(p).length;
+    if(msg){
+      msg.textContent=found>0?`✅ ${found} campos extraídos — revisa y ajusta si es necesario`:'⚠️ No se reconoció el formato. Rellena manualmente.';
+      msg.style.color=found>0?'#4ade80':'#fb923c';
+    }
+  });
+  // new route: open wikiloc btn (before URL is pasted) 
+  $('open-wl-btn')?.addEventListener('click',()=>{
+    const url=($('n-url')?.value||$('m-url')?.value||'').trim();
+    if(url.startsWith('http')){window.open(url,'_blank');}
+    else{alert('Pega primero la URL de Wikiloc');}
+  });
+  // new route: when URL is pasted, re-render modal to show Abrir link
+  $('n-url')?.addEventListener('change',e=>{
+    if(UI.modal?.type==='new'){
+      UI.modal.d={...collectNew(),web:e.target.value};render();
+    }
+  });
+  // new route save
+  $('ns')?.addEventListener('click',()=>{
+    const d=collectNew();
+    const nom=d.nombre.trim();
+    if(!nom){alert('Introduce un nombre para la ruta');return;}
+    const route={nombre:nom,km:d.km,desn:d.dp,web:d.web,parking:d.punto,wl:{tipo:d.tipo,dif_tec:d.dif,desn_pos:d.dp,desn_neg:d.dn,alt_max:d.amax,alt_min:d.amin,punto:d.punto}};
+    ST.routes[d.dest].push(route);
+    save();UI.modal=null;UI.tab=d.dest;render();
+  });
+  // lápiz en el panel de detalle ya abre el modal unificado vía .eb binding
+}
+
+function bindStars(){
+  document.querySelectorAll('.si').forEach(s=>s.addEventListener('click',()=>{
+    const v=parseInt(s.dataset.v),cur=parseInt($('rv')?.value)||0,nv=v===cur?0:v;
+    if($('rv'))$('rv').value=nv;
+    const sw=$('sw');if(sw){sw.innerHTML=starsIn(nv);bindStars();}
+  }));
+}
+
+function moveToRealizadas(nombre){
+  let r=null,ft=null;
+  for(const t of['pendientes','otras']){const i=ST.routes[t].findIndex(x=>x.nombre===nombre);if(i>-1){r=ST.routes[t].splice(i,1)[0];ft=t;break;}}
+  if(!r)return;
+  ST.routes.realizadas.push(r);save();
+  if(UI.sel?.nombre===nombre)UI.sel=null;
+  render();
+}
+
+render();
+
+// ── SETTINGS: background color ────────────────────────────────────────────────
+(function(){
+  const SWATCHES=[
+    {c:'#0b0f18',n:'Noche'},
+    {c:'#0d1117',n:'GitHub'},
+    {c:'#111827',n:'Gris oscuro'},
+    {c:'#0f172a',n:'Slate'},
+    {c:'#1a1a2e',n:'Azul noche'},
+    {c:'#0d0d0d',n:'Negro'},
+    {c:'#1a1f2e',n:'Marino'},
+    {c:'#0f2027',n:'Deep sea'},
+    {c:'#1b1b2f',n:'Violeta oscuro'},
+    {c:'#0a1628',n:'Azul marino'},
+    {c:'#1c1c1c',n:'Carbón'},
+    {c:'#12181b',n:'Verde oscuro'},
+  ];
+
+  const saved=localStorage.getItem('bg_color');
+  if(saved){setTimeout(()=>applyBg(saved),0);}
+
+  function hexToRgb(h){const r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);return[r,g,b];}
+  function lighten(h,amt){const[r,g,b]=hexToRgb(h);const l=x=>Math.min(255,Math.round(x+amt)).toString(16).padStart(2,'0');return'#'+l(r)+l(g)+l(b);}
+  function applyBg(c){
+    if(c.length!==7)c='#0b0f18';
+    const c2=lighten(c,14);
+    const c3=lighten(c,30);
+    const root=document.documentElement;
+    root.style.setProperty('--bg',c);
+    root.style.setProperty('--bg2',c2);
+    root.style.setProperty('--bg3',c3);
+    document.body.style.background=c;
+    const appBg=document.getElementById('app-bg');if(appBg)appBg.style.background=c;
+    const appHdr=document.getElementById('app-header');if(appHdr)appHdr.style.background=c;
+    localStorage.setItem('bg_color',c);
+    document.querySelectorAll('.sp-swatch').forEach(s=>s.classList.toggle('active',s.dataset.c===c));
+    const pk=document.getElementById('sp-picker');if(pk)pk.value=c;
+  }
+
+  function buildSwatches(){
+    const wrap=document.getElementById('sp-swatches');
+    if(!wrap)return;
+    wrap.innerHTML=SWATCHES.map(s=>`<div class="sp-swatch${(localStorage.getItem('bg_color')||'#0b0f18')===s.c?' active':''}" data-c="${s.c}" title="${s.n}" style="background:${s.c}"></div>`).join('');
+    wrap.querySelectorAll('.sp-swatch').forEach(sw=>sw.addEventListener('click',()=>{applyBg(sw.dataset.c);document.getElementById('settings-panel').classList.remove('open');}));
+    const picker=document.getElementById('sp-picker');
+    if(picker){
+      picker.value=localStorage.getItem('bg_color')||'#0b0f18';
+      picker.addEventListener('input',e=>applyBg(e.target.value));
+    }
+  }
+
+  document.addEventListener('click',e=>{
+    const panel=document.getElementById('settings-panel');
+    const btn=document.getElementById('btn-settings');
+    if(!panel)return;
+    if(btn&&btn.contains(e.target)){
+      panel.classList.toggle('open');
+      buildSwatches();
+    } else if(!panel.contains(e.target)){
+      panel.classList.remove('open');
+    }
+  });
+})();
+
+// ── IMPORTAR EXCEL ────────────────────────────────────────────────────────────
+(function(){
+  // Map star strings to numeric rating
+  function parseRating(v){
+    if(!v)return 0;
+    const s=String(v).trim();
+    const m=s.match(/\*/g);
+    if(m)return m.length;
+    const n=parseFloat(s);
+    return isNaN(n)?0:Math.round(n);
+  }
+  function parseDate(v){
+    if(!v)return'';
+    if(v instanceof Date||Object.prototype.toString.call(v)==='[object Date]'){
+      return v.toISOString().slice(0,10);
+    }
+    if(typeof v==='number'){
+      // Excel serial date
+      const d=new Date(Math.round((v-25569)*86400*1000));
+      return d.toISOString().slice(0,10);
+    }
+    return String(v).slice(0,10);
+  }
+  function parseRows(sheet){
+    const rows=[];
+    // Find header row (contains 'Nombre')
+    let headerRow=-1;
+    for(let r=0;r<sheet.length;r++){
+      const row=sheet[r];
+      if(row&&row[0]&&String(row[0]).toLowerCase().includes('nombre')){headerRow=r;break;}
+    }
+    if(headerRow<0)return rows;
+    for(let r=headerRow+1;r<sheet.length;r++){
+      const row=sheet[r];
+      if(!row||!row[0])continue;
+      const nombre=String(row[0]).trim();
+      if(!nombre)continue;
+      const km=row[1]?parseFloat(row[1]):0;
+      const dp=row[2]?parseFloat(row[2]):0;
+      const dn=row[3]?parseFloat(row[3]):0;
+      const amax=row[4]?parseFloat(row[4]):0;
+      const amin=row[5]?parseFloat(row[5]):0;
+      const tipo=row[6]?String(row[6]).trim():'';
+      const rawDif=row[7]?String(row[7]).trim():'';
+      const normDif=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+      const rl=normDif(rawDif);
+      const dif=rl.includes('facil')||rl.includes('baja')||rl.includes('easy')?'Fácil':
+                rl.includes('moderad')||rl.includes('media')||rl.includes('medio')?'Moderado':
+                rl.includes('dificil')||rl.includes('alta')||rl.includes('exigente')||rl.includes('hard')?'Difícil':
+                rawDif;
+      const rating=parseRating(row[8]);
+      const fecha=parseDate(row[9]);
+      const nota=row[10]?String(row[10]).trim():'';
+      const web=row[11]?String(row[11]).trim():'';
+      const punto=row[12]?String(row[12]).trim():'';
+      rows.push({nombre,km,desn:dp,web,parking:punto,
+        wl:{tipo,dif_tec:dif,desn_pos:dp,desn_neg:dn,alt_max:amax,alt_min:amin,punto},
+        _ud:{rating,fecha,nota}
+      });
+    }
+    return rows;
+  }
+
+  document.addEventListener('change',function(e){
+    if(e.target.id!=='xlsx-input')return;
+    const file=e.target.files[0];
+    if(!file)return;
+    const reader=new FileReader();
+    reader.onload=function(ev){
+      try{
+        const wb=XLSX.read(ev.target.result,{type:'array',cellDates:true});
+        let added=0,skipped=0;
+        const tabMap={
+          'realizadas':['realizadas','realizada','realized'],
+          'pendientes':['pendientes','pendietes','pendiente','pending'],
+          'otras':['otras','otra','other']
+        };
+        wb.SheetNames.forEach(sname=>{
+          const slo=sname.toLowerCase().trim();
+          let tab=null;
+          for(const [key,aliases] of Object.entries(tabMap)){
+            if(aliases.some(a=>slo.includes(a))){tab=key;break;}
+          }
+          if(!tab)return;
+          const ws=wb.Sheets[sname];
+          const data=XLSX.utils.sheet_to_json(ws,{header:1,defval:null,raw:false,dateNF:'yyyy-mm-dd'});
+          const rows=parseRows(data);
+          rows.forEach(r=>{
+            const exists=ST.routes[tab].some(x=>x.nombre===r.nombre);
+            if(exists){skipped++;return;}
+            const {_ud,...ruta}=r;
+            ST.routes[tab].push(ruta);
+            if(_ud.rating||_ud.fecha||_ud.nota)ST.ud[r.nombre]=_ud;
+            added++;
+          });
+        });
+        save();render();
+        alert(`✅ Importación completada\n\n• ${added} rutas añadidas\n• ${skipped} ya existían (sin cambios)`);
+      }catch(err){
+        alert('❌ Error al leer el archivo:\n'+err.message);
+      }
+      e.target.value='';
+    };
+    reader.readAsArrayBuffer(file);
+  });
+})();
+</script>
+
+<!-- SETTINGS PANEL -->
+<div class="settings-panel" id="settings-panel">
+  <div class="sp-title">Color de fondo</div>
+  <div class="sp-swatches" id="sp-swatches"></div>
+  <div class="sp-picker-row">
+    <label>Color libre</label>
+    <input type="color" id="sp-picker" style="width:38px;height:28px;border:none;border-radius:6px;cursor:pointer;background:none;padding:0">
+  </div>
+  <div style="margin-top:14px;border-top:1px solid rgba(255,255,255,0.08);padding-top:12px">
+    <div class="sp-title">Datos</div>
+    <div style="display:flex;flex-direction:column;gap:7px">
+      <button id="btn-export" style="width:100%;padding:8px 12px;border-radius:8px;background:rgba(110,231,183,0.1);border:1px solid rgba(110,231,183,0.25);color:#6ee7b7;font-size:13px;font-weight:600;cursor:pointer;text-align:left">📤 Exportar mis rutas</button>
+      <label id="btn-import-data" style="width:100%;padding:8px 12px;border-radius:8px;background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.2);color:#fbbf24;font-size:13px;font-weight:600;cursor:pointer;display:block;box-sizing:border-box">📥 Importar rutas<input type="file" id="import-data-input" accept=".json" style="display:none"></label>
+    </div>
+  </div>
+</div>
+
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js')
+      .then(r=>console.log('SW registrado'))
+      .catch(e=>console.log('SW error',e));
+  });
+}
+
+// ── EXPORTAR / IMPORTAR DATOS ─────────────────────────────────────────────────
+(function(){
+  // EXPORTAR
+  document.addEventListener('click', function(e){
+    if(e.target.id !== 'btn-export') return;
+    const data = {
+      version: 1,
+      fecha: new Date().toISOString(),
+      routes: ST.routes,
+      ud: ST.ud
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const fecha = new Date().toISOString().slice(0,10);
+    a.href = url;
+    a.download = 'MisRutas_' + fecha + '.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    document.getElementById('settings-panel').classList.remove('open');
+  });
+
+  // IMPORTAR
+  document.addEventListener('change', function(e){
+    if(e.target.id !== 'import-data-input') return;
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev){
+      try{
+        const data = JSON.parse(ev.target.result);
+        if(!data.routes) throw new Error('Formato no válido');
+
+        // Merge — no sobreescribe rutas existentes
+        let added = 0, skipped = 0;
+        ['realizadas','pendientes','otras'].forEach(tab => {
+          (data.routes[tab]||[]).forEach(r => {
+            const exists = ST.routes[tab].some(x => x.nombre === r.nombre);
+            if(exists){ skipped++; return; }
+            ST.routes[tab].push(r);
+            added++;
+          });
+        });
+
+        // Merge user data (valoraciones, notas, fechas)
+        Object.entries(data.ud||{}).forEach(([k,v]) => {
+          if(!ST.ud[k]) ST.ud[k] = v;
+        });
+
+        // Restore bg color if present
+        if(data.bg_color){
+          localStorage.setItem('bg_color', data.bg_color);
+          if(typeof applyBg === 'function') applyBg(data.bg_color);
+        }
+
+        save(); render();
+        document.getElementById('settings-panel').classList.remove('open');
+        alert('✅ Importación completada\n\n• ' + added + ' rutas añadidas\n• ' + skipped + ' ya existían (sin cambios)');
+      } catch(err){
+        alert('❌ Error al leer el archivo:\n' + err.message);
+      }
+      e.target.value = '';
+    };
+    reader.readAsText(file);
+  });
+})();
+</script>
+</body>
+</html>
