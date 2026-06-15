@@ -1,5 +1,10 @@
-const CACHE = 'mis-rutas-v2';
-const FILES = ['./index.html', './manifest.json'];
+const CACHE = 'mis-rutas-v4';
+const FILES = [
+  '/Senderismo7/index.html',
+  '/Senderismo7/manifest.json',
+  '/Senderismo7/icon-192.png',
+  '/Senderismo7/icon-512.png'
+];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));

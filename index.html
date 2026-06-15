@@ -98,7 +98,15 @@ function loadST(){
   try{
     const s=JSON.parse(localStorage.getItem(SK)||'null');
     if(s&&s.routes){
-      // Merge INIT data into loaded routes to fill missing wl/parking fields
+      // Fix numeric fields that may have been stored incorrectly (e.g. 1.21 instead of 1210)
+      const fixNum=n=>{
+        if(!n&&n!==0)return n;
+        const v=Number(n);
+        // If value looks like it should be meters (>0 and <10 and has decimals) multiply by 1000
+        if(v>0&&v<10&&!Number.isInteger(v))return Math.round(v*1000);
+        // If value looks like km with wrong decimal (e.g. 12.19 stored as 12.19 - that's fine)
+        return v;
+      };
       ['realizadas','pendientes','otras'].forEach(tab=>{
         (s.routes[tab]||[]).forEach(r=>{
           const init=(INIT[tab]||[]).find(x=>x.nombre===r.nombre);
@@ -107,6 +115,13 @@ function loadST(){
             if(!r.wl)r.wl={};
             if(!r.wl.punto&&init.wl&&init.wl.punto)r.wl.punto=init.wl.punto;
             if(!r.wl.punto&&init.parking)r.wl.punto=init.parking;
+          }
+          // Fix wl numeric fields
+          if(r.wl){
+            if(r.wl.alt_max)r.wl.alt_max=fixNum(r.wl.alt_max);
+            if(r.wl.alt_min)r.wl.alt_min=fixNum(r.wl.alt_min);
+            if(r.wl.desn_pos)r.wl.desn_pos=fixNum(r.wl.desn_pos);
+            if(r.wl.desn_neg)r.wl.desn_neg=fixNum(r.wl.desn_neg);
           }
         });
       });
@@ -125,8 +140,8 @@ const UI={tab:'realizadas',view:'lista',search:'',sortBy:'nombre',sortDir:'asc',
 
 // ── HELPERS ───────────────────────────────────────────────────────────────────
 const h=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-function diff(km,desn){const s=(km/20)+(desn/1000);return s<0.6?{l:'Fácil',c:'#4ade80'}:s<1.2?{l:'Moderada',c:'#fb923c'}:{l:'Difícil',c:'#f87171'};}
-function difColor(dif){if(!dif)return null;const m={'fácil':'#4ade80','facil':'#4ade80','moderada':'#fb923c','difícil':'#f87171','dificil':'#f87171','alta':'#f87171','media':'#fb923c','baja':'#4ade80','exigente':'#f87171'};return m[dif.toLowerCase()]||'#94a3b8';}
+function diff(km,desn){const s=(km/20)+(desn/1000);return s<0.6?{l:'Fácil',c:'#4ade80'}:s<1.2?{l:'Moderado',c:'#fb923c'}:{l:'Difícil',c:'#f87171'};}
+function difColor(dif){if(!dif)return null;const m={'fácil':'#4ade80','Fácil':'#4ade80','Moderado':'#fb923c','difícil':'#f87171','Difícil':'#f87171','alta':'#f87171','media':'#fb923c','baja':'#4ade80','exigente':'#f87171'};return m[dif.toLowerCase()]||'#94a3b8';}
 function stars(v){let s='';for(let i=1;i<=5;i++)s+=`<span style="color:${i<=v?'#fbbf24':'#1e293b'};font-size:15px">★</span>`;return s;}
 function starsIn(v){let s='';for(let i=1;i<=5;i++)s+=`<span class="si" data-v="${i}" style="color:${i<=v?'#fbbf24':'#374151'};font-size:24px;cursor:pointer;padding:3px">★</span>`;return s;}
 function findR(nombre){for(const t of Object.keys(ST.routes)){const idx=ST.routes[t].findIndex(x=>x.nombre===nombre);if(idx>-1)return{r:ST.routes[t][idx],tab:t,idx};}return null;}
@@ -190,7 +205,7 @@ function buildLista(){
     <select id="df" style="padding:8px 11px;background:var(--bg2);border:1px solid rgba(255,255,255,0.07);border-radius:8px;color:#e2e8f0;font-size:13px;cursor:pointer;outline:none">
       <option value="all" ${UI.diffF==='all'?'selected':''}>Todas</option>
       <option value="Fácil" ${UI.diffF==='Fácil'?'selected':''}>Fácil</option>
-      <option value="Moderada" ${UI.diffF==='Moderada'?'selected':''}>Moderada</option>
+      <option value="Moderado" ${UI.diffF==='Moderado'?'selected':''}>Moderado</option>
       <option value="Difícil" ${UI.diffF==='Difícil'?'selected':''}>Difícil</option>
     </select>
     ${[['nombre','A-Z'],['km','Km'],['desn','Desn']].map(([f,l])=>`<button class="sbtn btn" data-f="${f}" style="padding:8px 11px;border-radius:8px;border:1px solid;border-color:${UI.sortBy===f?ac+'55':'rgba(255,255,255,0.07)'};background:${UI.sortBy===f?ac+'10':'transparent'};color:${UI.sortBy===f?ac:'#475569'};font-size:12px">${l}${UI.sortBy===f?(UI.sortDir==='asc'?' ↑':' ↓'):''}</button>`).join('')}
@@ -392,9 +407,9 @@ Circular"></textarea>
             <label class="fl">Dificultad técnica</label>
             <select id="m-dif" class="fi" style="cursor:pointer">
               <option value="">Selecciona...</option>
-              <option value="Fácil" ${nd(wl.dif_tec||'')==='facil'?'selected':''}>Fácil</option>
+              <option value="Fácil" ${nd(wl.dif_tec||'')==='Fácil'?'selected':''}>Fácil</option>
               <option value="Moderado" ${nd(wl.dif_tec||'')==='moderado'?'selected':''}>Moderado</option>
-              <option value="Difícil" ${nd(wl.dif_tec||'')==='dificil'?'selected':''}>Difícil</option>
+              <option value="Difícil" ${nd(wl.dif_tec||'')==='Difícil'?'selected':''}>Difícil</option>
             </select>
           </div>
           <div><label class="fl">Distancia (km)</label><input id="m-km" class="fi" style="padding:7px 10px;font-size:12px" type="number" step="0.01" value="${r.km||''}"></div>
@@ -479,7 +494,7 @@ Circular">${h(d._paste||'')}</textarea>
 
         <div class="g2">
           <div><label class="fl">Tipo de ruta</label><select id="n-tipo" class="fi" style="cursor:pointer"><option value="">Selecciona...</option><option value="Circular" ${(d.tipo||'')==='Circular'?'selected':''}>Circular</option><option value="Solo ida" ${(d.tipo||'')==='Solo ida'?'selected':''}>Solo ida</option></select></div>
-          <div><label class="fl">Dificultad técnica</label><select id="n-dif" class="fi" style="cursor:pointer"><option value="">Selecciona...</option><option value="Fácil" ${(d.dif||'')==='Fácil'?'selected':''}>Fácil</option><option value="Moderada" ${(d.dif||'')==='Moderada'?'selected':''}>Moderada</option><option value="Difícil" ${(d.dif||'')==='Difícil'?'selected':''}>Difícil</option></select></div>
+          <div><label class="fl">Dificultad técnica</label><select id="n-dif" class="fi" style="cursor:pointer"><option value="">Selecciona...</option><option value="Fácil" ${(d.dif||'')==='Fácil'?'selected':''}>Fácil</option><option value="Moderado" ${(d.dif||'')==='Moderado'?'selected':''}>Moderado</option><option value="Difícil" ${(d.dif||'')==='Difícil'?'selected':''}>Difícil</option></select></div>
           <div><label class="fl">Distancia (km)</label><input id="n-km" class="fi" type="number" step="0.1" value="${d.km||''}" placeholder="0"></div>
           <div><label class="fl">Altitud máxima (m)</label><input id="n-amax" class="fi" type="number" value="${d.amax||''}" placeholder="0"></div>
           <div><label class="fl">Desnivel positivo (m)</label><input id="n-dp" class="fi" type="number" value="${d.dp||''}" placeholder="0"></div>
@@ -510,7 +525,9 @@ function buildStats(){
   const R=ST.routes.realizadas,tk=R.reduce((s,r)=>s+r.km,0),td=R.reduce((s,r)=>s+r.desn,0);
   const rated=R.filter(r=>ST.ud[r.nombre]?.rating>0).sort((a,b)=>(ST.ud[b.nombre]?.rating||0)-(ST.ud[a.nombre]?.rating||0));
   const avg=rated.length?(rated.reduce((s,r)=>s+(ST.ud[r.nombre]?.rating||0),0)/rated.length).toFixed(1):'—';
-  const dc={Fácil:0,Moderada:0,Difícil:0};R.forEach(r=>{dc[diff(r.km,r.desn).l]++;});
+  const normDif=s=>{const n=(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');if(n.includes('Fácil')||n.includes('baja'))return'Fácil';if(n.includes('Difícil')||n.includes('alta')||n.includes('exigente'))return'Difícil';return'Moderado';};
+  const dc={'Fácil':0,'Moderado':0,'Difícil':0};
+  R.forEach(r=>{const dif=r.wl?.dif_tec?normDif(r.wl.dif_tec):normDif(diff(r.km,r.desn).l);dc[dif]=(dc[dif]||0)+1;});
   const kmB=[['<10km',R.filter(r=>r.km<10).length],['10-14km',R.filter(r=>r.km>=10&&r.km<15).length],['15-19km',R.filter(r=>r.km>=15&&r.km<20).length],['≥20km',R.filter(r=>r.km>=20).length]];
   const mxD=Math.max(...Object.values(dc),1),mxK=Math.max(...kmB.map(b=>b[1]),1);
   const months={};R.forEach(r=>{const f=ST.ud[r.nombre]?.fecha;if(f){const m=f.slice(0,7);months[m]=(months[m]||0)+1;}});
@@ -525,7 +542,7 @@ function buildStats(){
   </div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:13px">
     <div class="chart-box"><h4>Dificultad</h4><div class="bar-wrap">
-      ${[['Fácil','#4ade80'],['Moderada','#fb923c'],['Difícil','#f87171']].map(([l,c])=>`<div class="bar-row"><span class="lbl">${l}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(dc[l]/mxD*100)}%;background:${c}bb"></div></div><span class="bar-val">${dc[l]}</span></div>`).join('')}
+      ${[['Fácil','#4ade80'],['Moderado','#fb923c'],['Difícil','#f87171']].map(([l,c])=>`<div class="bar-row"><span class="lbl">${l}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(dc[l]/mxD*100)}%;background:${c}bb"></div></div><span class="bar-val">${dc[l]}</span></div>`).join('')}
     </div></div>
     <div class="chart-box"><h4>Distancia</h4><div class="bar-wrap">
       ${kmB.map(([l,v])=>`<div class="bar-row"><span class="lbl">${l}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(v/mxK*100)}%;background:#60a5fabb"></div></div><span class="bar-val">${v}</span></div>`).join('')}
@@ -568,9 +585,9 @@ function parseWikiloc(text){
       const raw=(next||'').trim();
       const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
       const rl=norm(raw);
-      if(rl.includes('facil')||rl.includes('baja')||rl.includes('easy'))res.dif='F\u00e1cil';
+      if(rl.includes('Fácil')||rl.includes('baja')||rl.includes('easy'))res.dif='F\u00e1cil';
       else if(rl.includes('moderad')||rl.includes('media')||rl.includes('moderate')||rl.includes('medio'))res.dif='Moderado';
-      else if(rl.includes('dificil')||rl.includes('alta')||rl.includes('exigente')||rl.includes('hard'))res.dif='Dif\u00edcil';
+      else if(rl.includes('Difícil')||rl.includes('alta')||rl.includes('exigente')||rl.includes('hard'))res.dif='Dif\u00edcil';
       else res.dif=raw;
     }
     if(l.includes('tipo de ruta')||l.includes('tipo ruta')){
@@ -893,9 +910,9 @@ render();
       const rawDif=row[7]?String(row[7]).trim():'';
       const normDif=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
       const rl=normDif(rawDif);
-      const dif=rl.includes('facil')||rl.includes('baja')||rl.includes('easy')?'Fácil':
+      const dif=rl.includes('Fácil')||rl.includes('baja')||rl.includes('easy')?'Fácil':
                 rl.includes('moderad')||rl.includes('media')||rl.includes('medio')?'Moderado':
-                rl.includes('dificil')||rl.includes('alta')||rl.includes('exigente')||rl.includes('hard')?'Difícil':
+                rl.includes('Difícil')||rl.includes('alta')||rl.includes('exigente')||rl.includes('hard')?'Difícil':
                 rawDif;
       const rating=parseRating(row[8]);
       const fecha=parseDate(row[9]);
